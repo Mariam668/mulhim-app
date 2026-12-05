@@ -28,9 +28,3 @@ This is a graduation project for the Information Systems department at Prince Sa
 flutter pub get
 flutter run -d chrome --dart-define=GEMINI_API_KEY=YOUR_KEY
 ```
-
-Without a Gemini key, the app falls back to text matching only.
-
-To create the admin account, also pass `--dart-define=ADMIN_PASSWORD=YOUR_PASSWORD`. The account (admin@mulhim.com) is created the first time you sign in as admin.
-
-Replace the values in `lib/firebase_options.dart` with your own Firebase project.
