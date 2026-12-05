@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import '../models/app_data.dart';
 
-/// الشركات المعتمدة داخل المنصة (users: role == company && status == approved)
 class CompaniesStore extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;

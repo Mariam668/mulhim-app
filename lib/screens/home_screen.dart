@@ -102,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) {
-          // الشركة غير المعتمدة: السوق والطلبات والرسائل غير متاحة (الرئيسية والحساب متاحان)
+
           if (widget.isCompany &&
               (i == 1 || i == 2 || i == 3) &&
               !accountStatus.isApproved) {
@@ -239,7 +239,7 @@ class _InnovatorHomeTabState extends State<_InnovatorHomeTab> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: ChallengeCard(challenge: c)),
             ] else ...[
-              // صندوق التوصيات الذكية (ميزة AI الثانية: Personalized Challenge Recommendation)
+
               GestureDetector(
                 onTap: _openAll,
                 child: Container(

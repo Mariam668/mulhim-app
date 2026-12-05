@@ -10,7 +10,6 @@ import 'welcome_screen.dart';
 import 'interest_selection_screen.dart';
 import 'home_screen.dart';
 
-/// الشروط والأحكام الكاملة لحساب الشركة (تظهر عند الضغط على زر عرض الشروط).
 const String kCompanyTermsText = '''1. صحة البيانات
 تلتزم الشركة بتقديم بيانات صحيحة ومحدّثة عن الشركة وسجلها التجاري، وتتحمل مسؤولية أي بيانات غير صحيحة.
 
@@ -45,13 +44,13 @@ class RegistrationScreen extends StatefulWidget {
 
 class _RegistrationScreenState extends State<RegistrationScreen> {
   final _nameController = TextEditingController();
-  final _idController = TextEditingController(); // رقم السجل التجاري (للشركة) — رقم الهوية لا يُحفظ
+  final _idController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _phoneController = TextEditingController(); // جوال المبتكر
+  final _phoneController = TextEditingController();
   final _companyPhoneController = TextEditingController();
   bool _termsAccepted = false;
-  Uint8List? _crBytes; // صورة السجل التجاري (للشركة)
+  Uint8List? _crBytes;
   bool _loading = false;
   String? _phoneError;
 
@@ -68,7 +67,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     super.dispose();
   }
 
-  // رقم جوال الشركة: لازم يبدأ بـ 011 ويكون 10 أرقام
   String? _validateCompanyPhone(String v) {
     if (v.isEmpty) return 'أدخل رقم جوال الشركة';
     if (!v.startsWith('011')) return 'رقم جوال الشركة لازم يبدأ بـ 011';
@@ -138,7 +136,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       );
       if (!mounted) return;
       if (isCompany) {
-        // الشركة تدخل بصلاحيات محدودة حتى تعتمد الإدارة السجل التجاري
+
         await showDialog<void>(
           context: context,
           barrierDismissible: false,

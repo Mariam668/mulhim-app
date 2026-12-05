@@ -20,20 +20,14 @@ import '../services/private_details.dart';
 import '../services/similarity_service.dart';
 import '../services/solutions_store.dart';
 
-/// شاشة "إضافة حل" — تحتوي صندوق "تحليل الذكاء الاصطناعي: كشف التكرار".
-/// ملاحظة: النص هنا محايد تمامًا (نسبة تشابه فقط)، بدون أي إشارة لحماية
-/// الملكية الفكرية أو "حقوق قانونية" زي النسخة الأصلية المحذوفة.
-/// تنبيه توعوي للمبتكر: المشاركة في أي تحدٍّ مفتوحة للجميع (للعلم فقط، بدون موافقة)
 const String kOpenParticipationNotice =
     'تنبيه: المشاركة في مُلهم مفتوحة لجميع الخلفيات والتخصصات، وليست محصورة في الطلاب أو في فئات مهنية معينة. وقد يقدّم عدة مبتكرين حلولًا لنفس التحدي، وهذا لا يقلل من قيمة حلك، فكل حل يُقيَّم وفق معايير التحدي.';
 
 class SolutionSubmissionScreen extends StatefulWidget {
   final ChallengeData? challenge;
 
-  /// يفتح الشاشة مباشرة على وضع "فكرة حرة" (من تلميح الصفحة الرئيسية)
   final bool startWithIdea;
 
-  /// عند إعادة تقديم حل مرفوض (المحاولة الثانية والأخيرة)
   final SolutionItem? resubmitOf;
   const SolutionSubmissionScreen({super.key, this.challenge, this.resubmitOf, this.startWithIdea = false});
 
@@ -51,11 +45,9 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
   ChallengeData? _selected;
   bool _sending = false;
 
-  /// 0 = حل لتحدي منشور، 1 = فكرة حرة تُعرض للشركات في السوق
   int _mode = 0;
   String? _category;
 
-  // نتيجة كشف التكرار الحقيقية (تُحدَّث تلقائيًا أثناء الكتابة)
   SimilarityResult? _sim;
   bool _checking = false;
   Timer? _debounce;
@@ -106,7 +98,6 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
     super.dispose();
   }
 
-  /// رقم مرجعي فريد للحل، مثال: MLH-20261016-K7P2X
   String _newReference() {
     final now = DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');
@@ -116,7 +107,6 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
     return 'MLH-${now.year}${two(now.month)}${two(now.day)}-$tail';
   }
 
-  /// نشر فكرة حرة في السوق (الشركات فقط تشوفها)
   Future<void> _submitIdea() async {
     if (_sending) return;
     final title = _titleController.text.trim();
@@ -134,7 +124,7 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
       showSnack(context, 'اكتب سعرًا صحيحًا للفكرة');
       return;
     }
-    // فحص الكلمات المحظورة قبل النشر (يمنع النشر عند وجود كلمة مطابقة)
+
     if (await ContentScreening.blocked(context, title: title, desc: desc, kind: 'idea')) return;
     if (!mounted) return;
     setState(() => _sending = true);
@@ -198,7 +188,7 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
       showSnack(context, 'انتهت الجلسة، سجّل الدخول من جديد');
       return;
     }
-    // فحص الكلمات المحظورة قبل التقديم (يمنع التقديم عند وجود كلمة مطابقة)
+
     if (await ContentScreening.blocked(context, title: title, desc: desc, kind: 'solution')) return;
     if (!mounted) return;
 
@@ -217,14 +207,14 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
         'status': 'pending',
         'attempt': prev == null ? 1 : 2,
         if (prev != null) 'parentId': prev.id,
-        // وقت الاستلام يسجّله الخادم، فما يقدر أحد يغيّره
+
         'createdAt': FieldValue.serverTimestamp(),
       });
-      // التفاصيل الخاصة (تظهر للشركة بعد موافقة المبتكر فقط)
+
       final privateOk = await PrivateDetails.save('solutions', docRef.id, _privateController.text);
-      // بصمة الحل لكشف التكرار (تنبيه للأدمن لو التشابه عالي)
+
       await similarityService.register(kind: 'solution', referenceNo: ref, title: title, desc: desc, challengeId: ch.id);
-      // إشعار للشركة صاحبة التحدي
+
       await AppState.send(
         toUid: ch.companyId,
         title: 'وصل حل جديد',
@@ -260,7 +250,7 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
         ),
       );
       if (!mounted) return;
-      // تقييم مجهول لوضوح التحدي (مرة واحدة لكل مبتكر، وقبل قرار الشركة)
+
       await showClarityDialog(context, challengeId: ch.id);
       if (!mounted) return;
       if (widget.challenge != null && Navigator.of(context).canPop()) Navigator.of(context).pop();
@@ -372,7 +362,6 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
     );
   }
 
-  /// التبديل بين: حل لتحدي / فكرة حرة للسوق
   Widget _buildModeSwitch() {
     Widget chip(int value, String label, IconData icon) {
       final sel = _mode == value;
@@ -411,7 +400,6 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
     );
   }
 
-  /// حقول الفكرة الحرة: التصنيف والسعر
   List<Widget> _buildIdeaFields() {
     final cats = kIdeaCategories.where((c) => c != 'الكل').toList();
     return [
@@ -443,7 +431,6 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
     ];
   }
 
-  /// اختيار التحدي (يظهر لما يفتح المبتكر "إضافة حل" من الشريط السفلي)
   Widget _buildChallengePicker() {
     return ListenableBuilder(
       listenable: challengesStore,
@@ -486,7 +473,6 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
     );
   }
 
-  /// صندوق كشف التكرار: ينتظر نص كافي، ثم يعرض النتيجة الحقيقية
   Widget _buildSimilaritySection() {
     final r = _sim;
     if (r == null || r.score < SimilarityService.showThreshold) {
@@ -588,7 +574,6 @@ class _SolutionSubmissionScreenState extends State<SolutionSubmissionScreen> {
   }
 }
 
-/// تفاصيل التحدي الكاملة داخل شاشة تقديم الحل (تُعرض عند اختيار التحدي)
 class _ChallengeBrief extends StatelessWidget {
   final ChallengeData c;
   const _ChallengeBrief({required this.c});

@@ -5,7 +5,6 @@ import '../services/purchases_store.dart';
 import '../services/solutions_store.dart';
 import '../theme/app_theme.dart';
 
-/// رصيد المبتكر: ما وصله فعلًا (مبيعات أفكار مكتملة + مكافآت مالية) وما هو قيد التحويل.
 class BalanceScreen extends StatelessWidget {
   const BalanceScreen({super.key});
 

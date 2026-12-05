@@ -4,7 +4,6 @@ import '../models/app_data.dart';
 import '../screens/detail_screens.dart';
 import '../theme/app_theme.dart';
 
-/// بطاقة تحدي (قابلة للضغط) — تظهر تحتها النقاط التي سيحصل عليها المبتكر.
 class ChallengeCard extends StatelessWidget {
   final ChallengeData challenge;
   final bool showMatch;

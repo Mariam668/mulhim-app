@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../models/app_state.dart';
 import 'current_user.dart';
 
-/// طلب دعم واحد من مستخدم (مبتكر أو شركة)
 class SupportRequest {
   final String id, uid, userName, role, type, message, reply, status, adminId;
   final DateTime? createdAt, repliedAt;
@@ -45,11 +44,8 @@ class SupportRequest {
   }
 }
 
-/// خدمة العملاء (Firestore: supportRequests).
-/// الحالات: open (مفتوح) ← replied (تم الرد) ← closed (مغلق).
-/// المستخدم يرى طلباته فقط، والأدمن يرى كل الطلبات.
 class SupportStore extends ChangeNotifier {
-  /// أنواع الطلبات الجاهزة
+
   static const List<String> types = [
     'مشكلة في الحساب',
     'مشكلة في الدفع أو الرصيد',
@@ -86,7 +82,6 @@ class SupportStore extends ChangeNotifier {
     return list;
   }
 
-  /// طلبات المستخدم الحالي (لشاشة خدمة العملاء عند المبتكر والشركة)
   void start() {
     _onUser(FirebaseAuth.instance.currentUser);
     if (_authSub != null) return;
@@ -121,7 +116,6 @@ class SupportStore extends ChangeNotifier {
     );
   }
 
-  /// تحديث فوري لطلبات المستخدم الحالي
   Future<void> refreshMine() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -137,7 +131,6 @@ class SupportStore extends ChangeNotifier {
     }
   }
 
-  /// كل الطلبات (للأدمن فقط)
   void startAll() {
     if (_allSub != null) return;
     _allSub = FirebaseFirestore.instance.collection('supportRequests').snapshots().listen(
@@ -155,8 +148,6 @@ class SupportStore extends ChangeNotifier {
     all = [];
   }
 
-  /// يرسل طلب دعم. يرجّع رسالة خطأ أو null عند النجاح.
-  /// يعمل حتى للحساب الموقوف (ليطلب مراجعة الإيقاف).
   Future<String?> submit({required String role, required String type, required String message}) async {
     final user = FirebaseAuth.instance.currentUser;
     final m = message.trim();
@@ -181,7 +172,6 @@ class SupportStore extends ChangeNotifier {
     }
   }
 
-  /// رد الأدمن على طلب (نص) + إشعار لصاحب الطلب
   Future<String?> reply(SupportRequest r, String text) async {
     final admin = FirebaseAuth.instance.currentUser;
     final t = text.trim();
@@ -205,7 +195,6 @@ class SupportStore extends ChangeNotifier {
     }
   }
 
-  /// إغلاق الطلب (الأدمن أو صاحب الطلب)
   Future<String?> close(SupportRequest r) async {
     try {
       await FirebaseFirestore.instance.collection('supportRequests').doc(r.id).update({'status': 'closed'});

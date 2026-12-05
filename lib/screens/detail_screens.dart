@@ -21,7 +21,6 @@ import 'challenge_creation_screen.dart';
 import 'messages_screen.dart';
 import 'solution_submission_screen.dart';
 
-// ======================= هيكل مشترك =======================
 class _DetailScaffold extends StatelessWidget {
   final String title;
   final List<Widget> children;
@@ -77,7 +76,6 @@ CompanyData? _companyFor(String challengeCompany) {
   return null;
 }
 
-// ======================= تفاصيل التحدي =======================
 class ChallengeDetailsScreen extends StatelessWidget {
   final ChallengeData challenge;
   final bool companyView;
@@ -97,7 +95,7 @@ class ChallengeDetailsScreen extends StatelessWidget {
           : ListenableBuilder(
               listenable: solutionsStore,
               builder: (context, _) {
-                // المبتكر له حل واحد لكل تحدي، وإعادة التقديم تتم من تفاصيل الحل المرفوض (مرة واحدة)
+
                 final myUid = FirebaseAuth.instance.currentUser?.uid;
                 final already = solutionsStore.forChallenge(c.id).any((s) => s.innovatorId == myUid);
                 return ElevatedButton(
@@ -200,7 +198,7 @@ class ChallengeDetailsScreen extends StatelessWidget {
             ),
           ]),
         ),
-        // حلول المبتكر نفسه لهذا التحدي: منها يفتح تفاصيل الحل وزر إعادة التقديم بعد الرفض الأول
+
         if (!companyView)
           ListenableBuilder(
             listenable: solutionsStore,
@@ -224,7 +222,6 @@ class ChallengeDetailsScreen extends StatelessWidget {
   }
 }
 
-// ======================= صفحة الشركة =======================
 class CompanyDetailsScreen extends StatelessWidget {
   final CompanyData company;
   const CompanyDetailsScreen({super.key, required this.company});
@@ -269,7 +266,6 @@ class CompanyDetailsScreen extends StatelessWidget {
   }
 }
 
-// ======================= قائمة كل التحديات =======================
 class ChallengesListScreen extends StatefulWidget {
   const ChallengesListScreen({super.key});
 
@@ -325,7 +321,6 @@ class _ChallengesListScreenState extends State<ChallengesListScreen> {
   }
 }
 
-// ======================= تفاصيل فكرة (السوق - الشركة) =======================
 class IdeaDetailsScreen extends StatefulWidget {
   final IdeaItem idea;
   const IdeaDetailsScreen({super.key, required this.idea});
@@ -337,7 +332,6 @@ class IdeaDetailsScreen extends StatefulWidget {
 class _IdeaDetailsScreenState extends State<IdeaDetailsScreen> {
   bool _busy = false;
 
-  /// النسخة الحية من الفكرة (حالتها تتغير عند الحجز والبيع)
   IdeaItem get idea {
     for (final i in ideasStore.all) {
       if (i.id == widget.idea.id) return i;
@@ -396,7 +390,7 @@ class _IdeaDetailsScreenState extends State<IdeaDetailsScreen> {
       listenable: Listenable.merge([purchasesStore, ideasStore]),
       builder: (context, _) {
         final purchase = purchasesStore.latestForIdea(idea.id);
-        // نص الزر وإجراؤه حسب مرحلة الصفقة
+
         String buyLabel;
         VoidCallback? buyAction;
         if (purchase != null && purchase.isDone) {
@@ -517,9 +511,8 @@ class _IdeaDetailsScreenState extends State<IdeaDetailsScreen> {
   }
 }
 
-// ======================= الحلول الواصلة للشركة =======================
 class SolutionsListScreen extends StatelessWidget {
-  final String? challengeId; // لو انحدد، تظهر حلول هذا التحدي فقط
+  final String? challengeId;
   const SolutionsListScreen({super.key, this.challengeId});
 
   @override
@@ -677,7 +670,6 @@ class SolutionDetailsScreen extends StatelessWidget {
   }
 }
 
-// ======================= تحديات الشركة =======================
 class MyChallengesScreen extends StatelessWidget {
   const MyChallengesScreen({super.key});
 
@@ -736,7 +728,6 @@ class MyChallengesScreen extends StatelessWidget {
   }
 }
 
-// ======================= مشتريات الشركة =======================
 Color _purchaseColor(PurchaseRequest p) {
   if (p.isDone) return AppColors.statusApproved;
   if (p.status == 'rejected' || p.status == 'cancelled') return AppColors.statusRejected;
@@ -744,7 +735,6 @@ Color _purchaseColor(PurchaseRequest p) {
   return AppColors.statusPending;
 }
 
-/// نافذة الدفع لشراء فكرة: يُحفظ آخر 4 أرقام من البطاقة فقط.
 Future<void> showPaymentDialog(BuildContext context, PurchaseRequest p) async {
   final last4 = await showCardDialog(
     context,
@@ -862,8 +852,6 @@ class PurchasesScreen extends StatelessWidget {
   }
 }
 
-
-/// زر "طلب الوصول للملفات" — يتغيّر حسب حالة الطلب (الشركة فقط تراه)
 class _AccessButton extends StatefulWidget {
   final SolutionItem item;
   const _AccessButton({required this.item});
@@ -876,7 +864,7 @@ class _AccessButtonState extends State<_AccessButton> {
   bool _sending = false;
 
   Future<void> _send() async {
-    // إقرار التنفيذ والسرية: يجب الموافقة عليه قبل إرسال الطلب
+
     final agreed = await showDialog<bool>(
       context: context,
       builder: (d) {
@@ -922,12 +910,12 @@ class _AccessButtonState extends State<_AccessButton> {
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    // المبتكر صاحب الحل ما يطلب الوصول لحله
+
     if (uid != null && uid == widget.item.innovatorId) return const SizedBox.shrink();
     return ListenableBuilder(
       listenable: Listenable.merge([accessStore, solutionsStore]),
       builder: (context, _) {
-        // طلب الوصول للتفاصيل الخاصة يكون في مرحلة التنفيذ، أي بعد قبول الحل
+
         if (_liveSolution(widget.item).status != 'accepted') return const SizedBox.shrink();
         final r = accessStore.latestForSolution(widget.item.id);
         if (r != null && r.status != RequestStatus.rejected) {
@@ -946,7 +934,6 @@ class _AccessButtonState extends State<_AccessButton> {
   }
 }
 
-
 Widget _statusChip(String status) {
   final (bg, fg, label) = status == 'accepted'
       ? (AppColors.statusApprovedBg, AppColors.statusApproved, 'مقبول')
@@ -963,7 +950,6 @@ Widget _statusChip(String status) {
   );
 }
 
-/// أزرار قبول/رفض الحل — للشركة فقط وللحلول قيد المراجعة
 class _DecisionButtons extends StatefulWidget {
   final SolutionItem item;
   const _DecisionButtons({required this.item});
@@ -1034,7 +1020,6 @@ class _DecisionButtonsState extends State<_DecisionButtons> {
   }
 }
 
-/// حالة الحل (تتحدّث مباشرة بعد قبول/رفض الشركة)
 class _LiveStatus extends StatelessWidget {
   final SolutionItem item;
   const _LiveStatus({required this.item});
@@ -1054,8 +1039,6 @@ class _LiveStatus extends StatelessWidget {
   }
 }
 
-
-/// الحل بأحدث حالة من المخزن (يتحدّث مباشرة)
 SolutionItem _liveSolution(SolutionItem item) {
   for (final s in solutionsStore.items) {
     if (s.id == item.id) return s;
@@ -1063,7 +1046,6 @@ SolutionItem _liveSolution(SolutionItem item) {
   return item;
 }
 
-/// بطاقات المكافآت: نقاط التقدير (للمرفوض)، الشارة الرقمية (للمقبول)، شهادة التنفيذ
 class _RewardCard extends StatelessWidget {
   final SolutionItem item;
   const _RewardCard({required this.item});
@@ -1132,7 +1114,6 @@ class _RewardCard extends StatelessWidget {
   }
 }
 
-/// زر إعادة تقديم الحل بعد الرفض الأول — للمبتكر صاحب الحل فقط، ومرة واحدة
 class _ResubmitButton extends StatelessWidget {
   final SolutionItem item;
   const _ResubmitButton({required this.item});
@@ -1171,7 +1152,6 @@ class _ResubmitButton extends StatelessWidget {
   }
 }
 
-/// ورقة اختيار أسباب الرفض الجاهزة (سبب واحد على الأقل)
 class _RejectReasonsSheet extends StatefulWidget {
   final bool finalRejection;
   const _RejectReasonsSheet({required this.finalRejection});
@@ -1269,8 +1249,6 @@ class _RejectReasonsSheetState extends State<_RejectReasonsSheet> {
   }
 }
 
-
-/// زر مراسلة الطرف الآخر (يُخفى لو كان المستخدم هو نفسه صاحب العنصر)
 class _ChatButton extends StatelessWidget {
   final String otherUid, otherName, label;
   final String? contextTitle;
@@ -1296,8 +1274,6 @@ class _ChatButton extends StatelessWidget {
   }
 }
 
-
-// ======================= بلاغ عن تحدٍ (للمبتكر فقط) =======================
 class _ReportTile extends StatefulWidget {
   final ChallengeData challenge;
   const _ReportTile({required this.challenge});

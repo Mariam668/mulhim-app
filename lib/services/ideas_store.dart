@@ -8,8 +8,6 @@ import 'current_user.dart';
 import 'private_details.dart';
 import 'similarity_service.dart';
 
-/// الأفكار المعروضة في السوق (Firestore: ideas).
-/// الشركة تشوف المتاحة، والمبتكر يدير أفكاره.
 class IdeasStore extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;
@@ -66,7 +64,6 @@ class IdeasStore extends ChangeNotifier {
     return 'MLH-I-${now.year}${two(now.month)}${two(now.day)}-$code';
   }
 
-  /// المبتكر ينشر فكرة في السوق. يرجّع الرقم المرجعي أو يرمي خطأ.
   Future<String> create({
     required String title,
     required String desc,
@@ -88,9 +85,9 @@ class IdeasStore extends ChangeNotifier {
       'referenceNo': ref,
       'createdAt': FieldValue.serverTimestamp(),
     });
-    // التفاصيل الخاصة (تظهر للشركة بعد موافقة المبتكر فقط)
+
     await PrivateDetails.save('ideas', docRef.id, privateDetails);
-    // بصمة الفكرة لكشف التكرار (لا ترمي أخطاء)
+
     await similarityService.register(kind: 'idea', referenceNo: ref, title: title, desc: desc);
     return ref;
   }

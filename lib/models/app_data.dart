@@ -2,13 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/material.dart';
 import '../services/challenges_store.dart';
 
-// ============ بيانات مشتركة (التحديات من Firestore، والباقي تجريبي مؤقتًا) ============
-
-/// نقاط الاعتراف يمنحها النظام تلقائيًا (لا تحددها الشركة)
 const int kAcceptPoints = 500;
 const int kRecognitionPoints = 200;
 
-/// أسباب الرفض الجاهزة (تختار الشركة سببًا واحدًا على الأقل)
 const List<String> kRejectReasons = [
   'عدم استيفاء متطلبات التحدي',
   'عدم الجدوى التقنية أو المالية حاليًا',
@@ -18,7 +14,6 @@ const List<String> kRejectReasons = [
   'أخرى',
 ];
 
-/// نقاط التنفيذ (تُمنح عند أول وصول للتفاصيل الخاصة بموافقة المبتكر) — زيادة على نقاط القبول
 const int kImplementPoints = 5000;
 
 class ChallengeData {
@@ -64,7 +59,6 @@ class ChallengeData {
         rewardType: rewardType,
       );
 
-  /// يبني التحدي من مستند Firestore (مجموعة challenges)
   factory ChallengeData.fromMap(String id, Map<String, dynamic> d, List<String> interests) {
     final ts = d['deadline'];
     final category = (d['category'] ?? '') as String;
@@ -101,7 +95,6 @@ String daysLeftText(DateTime? deadline) {
   return '$d يوم متبقي';
 }
 
-// ربط الاهتمامات بتصنيفات التحديات (نسخة مبسطة لميزة التوصية، تُستبدل بنموذج الـ AI لاحقًا)
 const Map<String, List<String>> kInterestCategories = {
   'الأعمال والريادة': ['مالية وتقنية', 'تجارة إلكترونية', 'سياحة وضيافة', 'نقل ولوجستيات'],
   'التقنية والرقمنة': ['تكنولوجيا', 'مالية وتقنية'],
@@ -119,7 +112,6 @@ int matchPercentFor(String category, List<String> interests) {
   return 65;
 }
 
-/// التحديات الحية من Firestore (الأحدث أولًا)
 List<ChallengeData> get kChallenges => challengesStore.all;
 
 class CompanyData {
@@ -128,12 +120,10 @@ class CompanyData {
   List<ChallengeData> get challenges => kChallenges.where((c) => c.company == name).toList();
 }
 
-// اسم الشركة بالتحديات قد يختلف عن اسم البطاقة (STC Solutions ↔ STC)
 List<ChallengeData> challengesOfCompanyTile(CompanyData c) {
   return kChallenges.where((x) => x.company == c.name || x.company == '${c.name} Solutions').toList();
 }
 
-/// لون البطاقة حسب تصنيف الفكرة
 const Map<String, Color> kCategoryColors = {
   'تكنولوجيا': Color(0xFF0E7490),
   'استدامة': Color(0xFF8B5CF6),
@@ -158,14 +148,12 @@ String formatPrice(int v) {
   return '$b ريال';
 }
 
-/// فكرة معروضة في السوق (Firestore: ideas)
 class IdeaItem {
   final String id, authorId, category, author, title, desc, referenceNo;
   final int priceValue;
-  final String status; // available | reserved | sold
+  final String status;
   final DateTime? createdAt;
 
-  /// عند الحجز: موعد انتهاء مهلة الدفع، ومعرّف طلب الشراء المحجوز له
   final DateTime? reservedUntil;
   final String reservedPurchaseId;
   const IdeaItem({
@@ -214,20 +202,17 @@ class SolutionItem {
   final String name, title, desc;
   final String time;
   final String id, referenceNo, challengeId, challengeTitle, innovatorId;
-  final String status; // pending | accepted | rejected
+  final String status;
   final DateTime? createdAt;
 
-  /// المكافآت: نقاط ممنوحة، رقم الشارة (عند القبول)، رقم شهادة التنفيذ ووقته
   final int pointsAwarded;
   final String badgeNo, certificateNo;
   final DateTime? implementedAt;
 
-  /// أسباب الرفض الجاهزة التي اختارتها الشركة، ورقم المحاولة (1 أو 2)، ومعرّف الحل الأصلي عند إعادة التقديم
   final List<String> rejectReasons;
   final int attempt;
   final String parentId;
 
-  /// الحافز الذي نفّذته الشركة عند أول اطلاع: مبلغ مدفوع، أو وثيقة شراكة أُرسلت
   final int rewardAmount;
   final bool partnershipSent;
   const SolutionItem(
@@ -253,7 +238,6 @@ class SolutionItem {
     this.partnershipSent = false,
   });
 
-  /// يبني الحل من مستند Firestore (مجموعة solutions)
   factory SolutionItem.fromMap(String id, Map<String, dynamic> d) {
     final ts = d['createdAt'];
     final created = ts is Timestamp ? ts.toDate() : null;
@@ -291,7 +275,6 @@ String timeAgoText(DateTime? t) {
   return 'منذ ${diff.inDays} يوم';
 }
 
-/// تاريخ ووقت كامل مثل 2026/10/16 - 20:45
 String fullDateTimeText(DateTime? t) {
   if (t == null) return '—';
   String two(int n) => n.toString().padLeft(2, '0');

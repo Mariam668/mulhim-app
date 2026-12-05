@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 
-/// قطعة في الرسم الدائري أو شريط في الرسم الأفقي
 class ChartItem {
   final String label;
   final int value;
@@ -11,7 +10,6 @@ class ChartItem {
   const ChartItem(this.label, this.value, this.color);
 }
 
-/// رسم دائري (Donut) مع مفتاح الألوان تحته
 class DonutChart extends StatelessWidget {
   final List<ChartItem> items;
   final String centerLabel;
@@ -88,7 +86,6 @@ class _DonutPainter extends CustomPainter {
   bool shouldRepaint(covariant _DonutPainter old) => true;
 }
 
-/// أشرطة أفقية، طول كل شريط نسبةً لأكبر قيمة
 class HBarChart extends StatelessWidget {
   final List<ChartItem> items;
   const HBarChart({super.key, required this.items});

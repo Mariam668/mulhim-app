@@ -12,14 +12,9 @@ import '../services/solutions_store.dart';
 import '../theme/app_theme.dart';
 import 'payment_dialog.dart';
 
-/// قسم "التفاصيل الخاصة" لحل أو فكرة.
-/// - المبتكر صاحب العنصر: يرى تفاصيله دائمًا.
-/// - الشركة (حل): القسم مقفل حتى يوافق المبتكر على طلب الوصول.
-/// - الشركة (فكرة): القسم مقفل حتى يوافق المبتكر على طلب الشراء وتدفع الشركة.
-/// - كل فتح للتفاصيل يُسجَّل في Access Log.
 class PrivateDetailsSection extends StatefulWidget {
-  final String collection; // solutions | ideas
-  final String kind; // solution | idea
+  final String collection;
+  final String kind;
   final String itemId, title, innovatorId, innovatorName;
   const PrivateDetailsSection({
     super.key,
@@ -49,8 +44,6 @@ class _PrivateDetailsSectionState extends State<PrivateDetailsSection> {
     if (_isOwner) _load(log: false);
   }
 
-  /// ينفّذ حافز التحدي المستحق عند أول اطلاع: دفع مكافأة مالية، أو إرسال وثيقة الشراكة.
-  /// يرجّع null عند النجاح، و'' عند الإلغاء، أو رسالة خطأ.
   Future<String?> _fulfilIncentive(Incentive inc) async {
     if (inc.type == 'money') {
       final last4 = await showCardDialog(
@@ -128,7 +121,7 @@ class _PrivateDetailsSectionState extends State<PrivateDetailsSection> {
     try {
       final t = await PrivateDetails.read(widget.collection, widget.itemId);
       if (log) {
-        // الحافز المستحق عند أول اطلاع (قبل عرض التفاصيل)
+
         if (widget.kind == 'solution') {
           final inc = await IncentiveService.forSolution(widget.itemId);
           if (inc != null && inc.due) {
@@ -150,7 +143,7 @@ class _PrivateDetailsSectionState extends State<PrivateDetailsSection> {
           innovatorId: widget.innovatorId,
           innovatorName: widget.innovatorName,
         );
-        // أول وصول لحل مقبول: تصدر شهادة التنفيذ وتُمنح نقاط التنفيذ
+
         if (widget.kind == 'solution') {
           await solutionsStore.awardImplementation(
             solutionId: widget.itemId,
@@ -215,7 +208,7 @@ class _PrivateDetailsSectionState extends State<PrivateDetailsSection> {
       builder: (context, _) {
         final bool approved;
         if (widget.kind == 'idea') {
-          // الفكرة: تُفتح بعد موافقة المبتكر على طلب الشراء ودفع الشركة
+
           approved = purchasesStore.items.any((p) =>
               p.ideaId == widget.itemId && (p.status == 'held' || p.status == 'delivered' || p.isDone));
         } else {
@@ -266,7 +259,6 @@ class _PrivateDetailsSectionState extends State<PrivateDetailsSection> {
   }
 }
 
-/// علامة مائية ديناميكية (اسم الشركة + وقت الاطلاع) فوق التفاصيل الخاصة لردع التصوير والتسريب.
 class _Watermarked extends StatelessWidget {
   final Widget child;
   final String label;

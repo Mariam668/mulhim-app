@@ -5,10 +5,6 @@ import '../models/access_request.dart';
 import '../services/access_store.dart';
 import '../widgets/info_sheet.dart';
 
-/// شاشة "طلبات الوصول" — فيها نسختين مختلفتين حسب نوع الحساب:
-/// - المبتكر (isCompany = false): شركات تطلب الوصول لفكرته (قبول/رفض/تفاصيل)
-/// - الشركة (isCompany = true): مبتكرون قدّموا طلب وصول، تراجعين طلبهم
-/// الفلتر (تبويبات الحالة) شغال فعليًا بالاثنين.
 class AccessRequestsScreen extends StatefulWidget {
   final bool isCompany;
   final bool showBack;
@@ -19,7 +15,7 @@ class AccessRequestsScreen extends StatefulWidget {
 }
 
 class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
-  RequestStatus? _selectedFilter; // null = الكل
+  RequestStatus? _selectedFilter;
 
   List<AccessRequest> get _all => accessStore.items;
 
@@ -33,7 +29,6 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
     return _all.where((r) => r.status == status).length;
   }
 
-  // المبتكر يرد على طلب شركة
   Future<void> _respondInnovator(AccessRequest r, bool accept) async {
     final err = await accessStore.respond(r, accept);
     if (!mounted) return;
@@ -81,7 +76,6 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
     );
   }
 
-  // الشركة تشوف حالة طلب أرسلته
   void _viewCompanySide(AccessRequest r) {
     final label = r.status == RequestStatus.pending ? 'بانتظار رد المبتكر' : r.status == RequestStatus.approved ? 'موافقة' : 'مرفوض';
     showInfoSheet(
@@ -248,7 +242,6 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
   }
 }
 
-// بطاقة طلب من شركة (تظهر بجهة المبتكر)
 class _CompanyRequestCard extends StatelessWidget {
   final AccessRequest request;
   final VoidCallback onAccept, onReject, onDetails;
@@ -330,7 +323,6 @@ class _CompanyRequestCard extends StatelessWidget {
   }
 }
 
-// بطاقة طلب أرسلته الشركة (تظهر بجهة الشركة مع حالته)
 class _SentRequestCard extends StatelessWidget {
   final AccessRequest request;
   final VoidCallback onView;

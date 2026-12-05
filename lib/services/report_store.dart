@@ -6,12 +6,8 @@ import '../models/app_state.dart';
 import 'content_screening.dart';
 import 'current_user.dart';
 
-/// بلاغات التحديات: المبتكر فقط يبلّغ عن تحدٍ (بلاغ واحد لكل مبتكر لكل تحدٍ).
-/// البلاغ لا يُخفي التحدي تلقائيًا؛ يصل للأدمن ليراجعه.
-/// الكلمات المحظورة تُفحص عند نشر التحدي ويُمنع نشره لو وُجدت.
-/// الأدمن يراجع البلاغات: يرفض البلاغ، أو يؤكد المخالفة فيُخفى التحدي ويُوقف حساب الشركة (لا يوجد حذف).
 class ReportStore extends ChangeNotifier {
-  /// أسباب جاهزة للبلاغ
+
   static const List<String> reasons = [
     'محتوى مسيء أو غير لائق',
     'احتيال أو طلب معلومات مالية',
@@ -51,10 +47,8 @@ class ReportStore extends ChangeNotifier {
     }, onError: (e) => debugPrint('reports stream error: $e'));
   }
 
-  /// هل بلّغ المبتكر الحالي عن هذا التحدي من قبل؟
   bool hasReported(String challengeId) => _mine.contains(challengeId);
 
-  /// يرسل البلاغ. يرجع null عند النجاح أو رسالة خطأ.
   Future<String?> submit({
     required String challengeId,
     required String challengeTitle,
@@ -100,7 +94,6 @@ class ReportStore extends ChangeNotifier {
     return null;
   }
 
-  /// فحص نص التحدي (يُستعمل قبل النشر).
   static List<String> flaggedWords(String title, String desc) =>
       ContentScreening.find('$title\n$desc');
 

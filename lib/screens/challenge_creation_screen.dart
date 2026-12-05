@@ -20,7 +20,7 @@ class ChallengeCreationScreen extends StatefulWidget {
 }
 
 class _ChallengeCreationScreenState extends State<ChallengeCreationScreen> {
-  // الحافز اختياري: 0 بدون حافز مالي، 1 مكافأة مالية (دفع تجريبي)، 2 شراكة عمل (عبر الرسائل)
+
   int _rewardIndex = 0;
   static const _rewardKeys = ['none', 'money', 'partnership'];
   static const _rewardLabels = ['بدون حافز مالي', 'مكافأة مالية', 'شراكة عمل'];
@@ -53,7 +53,6 @@ class _ChallengeCreationScreenState extends State<ChallengeCreationScreen> {
     super.dispose();
   }
 
-  /// يقبل الأرقام العربية والإنجليزية ويتجاهل الفواصل
   int _toInt(String s) {
     const ar = '٠١٢٣٤٥٦٧٨٩';
     final buf = StringBuffer();
@@ -119,7 +118,6 @@ class _ChallengeCreationScreenState extends State<ChallengeCreationScreen> {
     }
 
     final reqs = _requirements.text.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-
 
     if (await ContentScreening.blocked(
       context,

@@ -6,7 +6,6 @@ import '../services/ideas_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_sheet.dart';
 
-/// المبتكر ينشر فكرة في السوق (تظهر للشركات فقط)
 class IdeaCreationScreen extends StatefulWidget {
   const IdeaCreationScreen({super.key});
 
@@ -49,7 +48,7 @@ class _IdeaCreationScreenState extends State<IdeaCreationScreen> {
       showSnack(context, 'اكتب سعرًا صحيحًا للفكرة');
       return;
     }
-    // فحص الكلمات المحظورة قبل النشر (يمنع النشر عند وجود كلمة مطابقة)
+
     if (await ContentScreening.blocked(context, title: title, desc: desc, kind: 'idea')) return;
     if (!mounted) return;
     setState(() => _sending = true);

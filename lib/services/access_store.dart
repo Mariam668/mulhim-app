@@ -7,9 +7,6 @@ import '../models/app_data.dart';
 import '../models/app_state.dart';
 import 'current_user.dart';
 
-/// طلبات الوصول لملفات الحلول (Firestore: accessRequests).
-/// - الشركة: ترى الطلبات اللي أرسلتها
-/// - المبتكر: يرى الطلبات الواردة على حلوله ويقبل أو يرفض
 class AccessStore extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;
@@ -19,7 +16,6 @@ class AccessStore extends ChangeNotifier {
   List<AccessRequest> get items => _items;
   int get pendingCount => _items.where((r) => r.status == RequestStatus.pending).length;
 
-  /// آخر طلب أرسلته الشركة الحالية على هذا الحل (إن وجد)
   AccessRequest? latestForSolution(String solutionId) {
     for (final r in _items) {
       if (r.solutionId == solutionId) return r;
@@ -70,7 +66,6 @@ class AccessStore extends ChangeNotifier {
     );
   }
 
-  /// الشركة تطلب الوصول لملفات حل. يرجّع رسالة خطأ أو null عند النجاح.
   Future<String?> request(SolutionItem s) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return 'انتهت الجلسة، سجّل الدخول من جديد';
@@ -79,7 +74,7 @@ class AccessStore extends ChangeNotifier {
       return 'أرسلت طلبًا لهذا الحل من قبل';
     }
     try {
-      // معرّف ثابت (الحل_الشركة) تعتمد عليه قواعد الأمان لفتح التفاصيل الخاصة
+
       await FirebaseFirestore.instance.collection('accessRequests').doc('${s.id}_${user.uid}').set({
         'solutionId': s.id,
         'solutionTitle': s.title,
@@ -89,7 +84,7 @@ class AccessStore extends ChangeNotifier {
         'innovatorId': s.innovatorId,
         'innovatorName': s.name,
         'message': 'ترغب الشركة بالاطلاع على ملفات حلك «${s.title}» لتقييم إمكانية التعاون.',
-        // إقرار التنفيذ والسرية: يُسجَّل قبل إرسال الطلب
+
         'acknowledgment': true,
         'acknowledgedAt': FieldValue.serverTimestamp(),
         'status': 'pending',
@@ -107,7 +102,6 @@ class AccessStore extends ChangeNotifier {
     }
   }
 
-  /// الشركة تطلب الوصول لتفاصيل فكرة في السوق.
   Future<String?> requestIdea(IdeaItem idea) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return 'انتهت الجلسة، سجّل الدخول من جديد';
@@ -140,7 +134,6 @@ class AccessStore extends ChangeNotifier {
     }
   }
 
-  /// المبتكر يقبل أو يرفض طلب شركة. يرجّع رسالة خطأ أو null.
   Future<String?> respond(AccessRequest r, bool accept) async {
     try {
       await FirebaseFirestore.instance.collection('accessRequests').doc(r.id).update({

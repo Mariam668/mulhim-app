@@ -3,7 +3,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-/// أسباب جاهزة لرفض تسجيل شركة (يختارها الأدمن)
 const List<String> kCompanyRejectReasons = [
   'صورة السجل التجاري غير واضحة',
   'رقم السجل لا يطابق الموقع الرسمي',
@@ -12,21 +11,19 @@ const List<String> kCompanyRejectReasons = [
   'بيانات الشركة ناقصة أو غير صحيحة',
 ];
 
-/// أسباب إيقاف الحساب (يختارها الأدمن)
 const List<String> kInnovatorSuspendReasons = ['نشر محتوى مسيء'];
 const List<String> kCompanySuspendReasons = [
   'عدم الالتزام بالدفع خلال المهلة المحددة',
   'مخالفة إقرار التنفيذ والسرية',
 ];
 
-/// حالة الحساب الحالي بشكل حي (تتحدث فور قرار الأدمن).
 class AccountStatusStore extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _docSub;
   String role = '';
   String status = 'approved';
   List<String> rejectReasons = [];
-  String logo = ''; // شعار الشركة (صورة base64)
+  String logo = '';
 
   bool get isCompany => role == 'company';
   bool get isApproved => !isCompany || status == 'approved';

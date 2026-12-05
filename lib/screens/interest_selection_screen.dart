@@ -43,7 +43,6 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
   final Set<int> _skillSel = {};
   bool _saving = false;
 
-  /// يحفظ الاهتمامات المختارة في مستند المستخدم (users/{uid}) ثم يدخل التطبيق
   Future<void> _saveAndContinue() async {
     if (_selected.isEmpty) {
       showSnack(context, 'اختر اهتمامًا واحدًا على الأقل');

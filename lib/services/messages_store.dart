@@ -7,11 +7,10 @@ import 'package:flutter/foundation.dart';
 import '../models/app_state.dart';
 import 'current_user.dart';
 
-/// رسالة واحدة في محادثة مباشرة بين شركة ومبتكر
 class ChatMessage {
   final String id, threadId, fromUid, fromName, toUid, toName, text;
   final DateTime? createdAt;
-  /// مستند مرفق (اختياري): اسم الملف + محتواه base64
+
   final String? fileName, fileData;
   bool get hasFile => fileName != null && fileData != null;
   Uint8List? get fileBytes => hasFile ? base64Decode(fileData!) : null;
@@ -45,15 +44,12 @@ class ChatMessage {
   }
 }
 
-/// ملخص محادثة (آخر رسالة + الطرف الآخر)
 class ChatThread {
   final String threadId, otherUid, otherName;
   final ChatMessage last;
   ChatThread(this.threadId, this.otherUid, this.otherName, this.last);
 }
 
-/// المراسلة المباشرة (Firestore: messages).
-/// كل رسالة تحمل participants = [uid1, uid2]، وكل مستخدم يقرأ رسائله فقط.
 class MessagesStore extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;
@@ -103,7 +99,6 @@ class MessagesStore extends ChangeNotifier {
     );
   }
 
-  /// رسائل محادثة مع شخص محدد (من الأقدم للأحدث)
   List<ChatMessage> withUser(String otherUid) {
     final me = FirebaseAuth.instance.currentUser?.uid;
     if (me == null) return [];
@@ -111,13 +106,12 @@ class MessagesStore extends ChangeNotifier {
     return _all.where((m) => m.threadId == id).toList();
   }
 
-  /// كل المحادثات، الأحدث أولًا
   List<ChatThread> get threads {
     final me = FirebaseAuth.instance.currentUser?.uid;
     if (me == null) return [];
     final last = <String, ChatMessage>{};
     for (final m in _all) {
-      last[m.threadId] = m; // القائمة مرتبة تصاعديًا فآخر واحدة هي الأحدث
+      last[m.threadId] = m;
     }
     final out = [
       for (final m in last.values)
@@ -132,10 +126,8 @@ class MessagesStore extends ChangeNotifier {
     return out;
   }
 
-  /// أقصى حجم لمستند مرفق (Firestore يقبل مستندًا حتى 1MB، والـ base64 يزيد الحجم)
   static const int maxFileBytes = 600 * 1024;
 
-  /// يرسل رسالة (ومعها مستند اختياري). يرجّع رسالة خطأ أو null عند النجاح.
   Future<String?> send({
     required String toUid,
     required String toName,

@@ -58,7 +58,6 @@ class InnovatorProfileScreen extends StatelessWidget {
     );
   }
 
-  /// الشارات الرقمية وشهادات التنفيذ التي حصل عليها المبتكر
   List<Widget> _rewardsSection() {
     final badges = solutionsStore.items.where((s) => s.badgeNo.isNotEmpty).toList();
     final certs = solutionsStore.items.where((s) => s.certificateNo.isNotEmpty).toList();

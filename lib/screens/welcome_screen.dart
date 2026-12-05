@@ -16,7 +16,7 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _showAccountTypeSheet = false;
-  int _logoTaps = 0; // دخول الأدمن سري: 5 ضغطات متتالية على الشعار
+  int _logoTaps = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +105,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
               child: Column(
                 children: [
-                  // الشعار الوحيد: فوق الشيت داخل بطاقة بيضاء
+
                   Expanded(
                     child: Center(
                       child: Container(

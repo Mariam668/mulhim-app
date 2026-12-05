@@ -7,7 +7,6 @@ import 'detail_screens.dart';
 import 'messages_screen.dart';
 import 'my_ideas_screen.dart';
 
-/// شاشة الإشعارات — نسخة للشركة ونسخة للمبتكر.
 class NotificationsScreen extends StatelessWidget {
   final bool isCompany;
   const NotificationsScreen({super.key, required this.isCompany});

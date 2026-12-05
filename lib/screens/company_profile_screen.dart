@@ -17,13 +17,11 @@ import 'notifications_screen.dart';
 import 'support_screen.dart';
 import 'welcome_screen.dart';
 
-/// أكبر حجم لشعار الشركة (بالبايت)
 const int kMaxLogoBytes = 200 * 1024;
 
 class CompanyProfileScreen extends StatelessWidget {
   const CompanyProfileScreen({super.key});
 
-  /// اختيار صورة الشعار وحفظها في حساب الشركة (تظهر في الملف فورًا)
   Future<void> _pickLogo(BuildContext context) async {
     final res = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
     if (res == null || res.files.isEmpty) return;

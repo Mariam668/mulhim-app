@@ -10,9 +10,6 @@ import '../services/ranking_store.dart';
 import '../theme/app_theme.dart';
 import 'detail_screens.dart';
 
-/// بحث سريع بالاسم: النتائج تظهر فور الكتابة.
-/// - المبتكر: التحديات، الشركات، المبتكرون.
-/// - الشركة: تحدياتها، أفكار السوق، المبتكرون.
 class SearchScreen extends StatefulWidget {
   final bool isCompany;
   const SearchScreen({super.key, required this.isCompany});
@@ -24,7 +21,6 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   String _query = '';
 
-  /// توحيد الكتابة العربية: يتجاهل التشكيل ويوحّد الهمزات والياء والتاء المربوطة
   static String _norm(String s) {
     var t = s.toLowerCase();
     t = t.replaceAll(RegExp(r'[ً-ْـ]'), '');
@@ -182,7 +178,6 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 }
 
-/// ملف مبتكر (عام): الاسم والترتيب والنقاط والإنجازات
 class InnovatorPublicProfileScreen extends StatelessWidget {
   final RankedInnovator innovator;
   const InnovatorPublicProfileScreen({super.key, required this.innovator});

@@ -23,7 +23,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
   final _qc = TextEditingController();
   String _q = '';
 
-  /// بحث سريع بالاسم داخل قوائم الأدمن
   bool _match(dynamic v) => _q.trim().isEmpty || '${v ?? ''}'.toLowerCase().contains(_q.trim().toLowerCase());
 
   Widget _searchBar() => Padding(
@@ -108,7 +107,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     _toast(err ?? okMsg);
   }
 
-  /// نافذة اختيار أسباب جاهزة (رفض تسجيل شركة أو إيقاف حساب). ترجّع null عند الإلغاء.
   Future<List<String>?> _pickReasons(String title, List<String> options) {
     final chosen = <String>{};
     return showDialog<List<String>>(
@@ -154,7 +152,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     await _setStatus(u, 'suspended', 'تم إيقاف ${u['name'] ?? ''}', reasons: r);
   }
 
-  /// مراجعة تسجيل شركة: بياناتها + صورة السجل التجاري ثم قبول أو رفض
   Future<void> _reviewCompany(Map<String, dynamic> c) async {
     final name = (c['name'] ?? '') as String;
     final st = (c['status'] ?? 'pending') as String;
@@ -206,7 +203,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     );
   }
 
-  // ---------- مشترك ----------
   Widget _header(String title, {bool logout = false}) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
         child: Row(children: [
@@ -255,7 +251,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
   void _toast(String m) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m, style: GoogleFonts.tajawal())));
 
-  // ---------- الرئيسية ----------
   Widget _overview() {
     return ListView(
       padding: const EdgeInsets.only(bottom: 20),
@@ -401,7 +396,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
         ),
       );
 
-  // ---------- الشركات ----------
   String _statusLabel(String st) =>
       {'approved': 'مفعّل', 'pending': 'بانتظار المراجعة', 'rejected': 'مرفوض', 'suspended': 'موقوف'}[st] ?? st;
 
@@ -483,7 +477,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     ]);
   }
 
-  // ---------- المبتكرون ----------
   Widget _innovatorsTab() {
     final list = adminStore.innovators.where((u) => _match(u['name'])).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -535,7 +528,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     ]);
   }
 
-  // ---------- التحديات ----------
   Widget _challengesTab() {
     final list = adminStore.challenges.where((c) => _match(c['title']) || _match(c['company'])).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -619,8 +611,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     ]);
   }
 
-  // ---------- السجلات ----------
-  /// سجل الوصول: طلبات الوصول والشراء مرتّبة من الأحدث
   List<Map<String, String>> _accessLogRows() {
     final rows = <({DateTime? t, Map<String, String> row})>[];
     String res(String st) => st == 'approved' ? 'موافق' : st == 'rejected' ? 'مرفوض' : 'معلّق';
@@ -675,7 +665,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     return [for (final r in rows) r.row];
   }
 
-  // ---------- خدمة العملاء ----------
   Future<void> _replyTo(SupportRequest r) async {
     final ctrl = TextEditingController(text: r.reply);
     final text = await showDialog<String>(

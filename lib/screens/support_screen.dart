@@ -4,10 +4,8 @@ import '../models/app_data.dart' show timeAgoText;
 import '../services/support_store.dart';
 import '../theme/app_theme.dart';
 
-/// خدمة العملاء: متاحة للمبتكر والشركة (وللحساب الموقوف أيضًا).
-/// المستخدم يرسل طلبًا بنوع جاهز + تفاصيل، والأدمن يرد برد نصي ثم يغلق الطلب.
 class SupportScreen extends StatefulWidget {
-  /// 'innovator' أو 'company'
+
   final String role;
   const SupportScreen({super.key, required this.role});
 

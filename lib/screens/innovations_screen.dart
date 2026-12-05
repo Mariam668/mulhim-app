@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../models/app_data.dart';
 import '../theme/app_theme.dart';
 
-/// شاشة "ما يميز مُلهم": العناصر الابتكارية الثلاثة في المنصة.
 class InnovationsScreen extends StatelessWidget {
   const InnovationsScreen({super.key});
 

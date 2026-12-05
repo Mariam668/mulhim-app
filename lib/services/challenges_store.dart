@@ -7,8 +7,6 @@ import 'ai_config.dart';
 import 'current_user.dart';
 import 'embedding_service.dart';
 
-/// يسمع لمجموعة challenges في Firestore ويحدّث الشاشات تلقائيًا.
-/// يبدأ من HomeScreen ويتوقف تلقائيًا عند تسجيل الخروج.
 class ChallengesStore extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;
@@ -19,21 +17,16 @@ class ChallengesStore extends ChangeNotifier {
   String _debug = 'لم يصل رد من Firestore بعد';
   int _token = 0;
 
-  /// سطر تشخيصي مؤقت
   String get debugInfo => _debug;
 
-  /// كل التحديات المنشورة (الأحدث أولًا)
   List<ChallengeData> get all => _all;
 
   List<String> get interests => _interests;
 
-  /// مهارات المبتكر (للعرض في الملف فقط، التحديات تُرشَّح حسب الاهتمامات)
   List<String> get skills => _skills;
 
-  /// رسالة خطأ إن فشلت قراءة التحديات (للعرض والتشخيص)
   String? get error => _error;
 
-  /// تحديات الشركة الحالية فقط
   List<ChallengeData> get mine {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return [];
@@ -41,7 +34,7 @@ class ChallengesStore extends ChangeNotifier {
   }
 
   void start() {
-    // نقرأ الحساب الحالي فورًا (لا ننتظر أول حدث من authStateChanges)
+
     _onUser(FirebaseAuth.instance.currentUser);
     if (_authSub != null) return;
     _authSub = FirebaseAuth.instance.authStateChanges().listen(_onUser);
@@ -74,7 +67,7 @@ class ChallengesStore extends ChangeNotifier {
       _interests = [];
       _skills = [];
     }
-    if (my != _token) return; // وصل مستخدم أحدث، نتجاهل هذا
+    if (my != _token) return;
     notifyListeners();
     _dataSub = db.collection('challenges').snapshots().listen(
       (snap) {
@@ -82,7 +75,7 @@ class ChallengesStore extends ChangeNotifier {
           ..sort((a, b) => _created(b.data()).compareTo(_created(a.data())));
         final list = <ChallengeData>[];
         for (final d in docs) {
-          
+
           if ((d.data()['isHidden'] ?? false) == true && d.data()['companyId'] != user.uid) continue;
           try {
             list.add(ChallengeData.fromMap(d.id, d.data(), _interests));
@@ -95,7 +88,7 @@ class ChallengesStore extends ChangeNotifier {
         _debug = 'المستخدم: ${user.email} | المستندات: ${docs.length} | المقروءة: ${list.length} | من الكاش: ${snap.metadata.isFromCache}';
         if (list.length == docs.length) _error = null;
         notifyListeners();
-        _refineMatches(); // ترشيح دلالي بالذكاء الاصطناعي (يحدّث النسب لما يجهز)
+        _refineMatches();
       },
       onError: (e) {
         debugPrint('challenges stream error: $e');
@@ -108,9 +101,6 @@ class ChallengesStore extends ChangeNotifier {
 
   int _refineToken = 0;
 
-  /// ترشيح التحديات بالذكاء الاصطناعي: نقارن معنى اهتمامات المبتكر بمعنى كل تحدي
-  /// (Embeddings + Cosine Similarity) بدل الربط الثابت بالتصنيف.
-  /// لو تعذّر (لا مفتاح/لا شبكة) تبقى النسب القائمة على القواعد.
   Future<void> _refineMatches() async {
     if (!aiEnabled || _interests.isEmpty || _all.isEmpty) return;
     final my = ++_refineToken;
@@ -129,7 +119,7 @@ class ChallengesStore extends ChangeNotifier {
     for (var i = 0; i < base.length; i++) {
       int pct;
       if (base.length >= 2 && hi - lo > 0.02) {
-        pct = (50 + 48 * (cos[i] - lo) / (hi - lo)).round(); // نسبي بين تحديات المبتكر
+        pct = (50 + 48 * (cos[i] - lo) / (hi - lo)).round();
       } else {
         pct = (((cos[i] - 0.45) / 0.4).clamp(0.4, 0.98) * 100).round();
       }

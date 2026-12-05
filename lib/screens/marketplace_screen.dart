@@ -8,7 +8,6 @@ import '../theme/app_theme.dart';
 import '../widgets/info_sheet.dart';
 import 'detail_screens.dart';
 
-/// سوق الابتكار (للشركات فقط) — فلاتر الفئات والبحث شغّالة.
 class MarketplaceScreen extends StatefulWidget {
   final bool showBack;
   const MarketplaceScreen({super.key, this.showBack = false});

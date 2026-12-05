@@ -8,7 +8,6 @@ import '../services/messages_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_sheet.dart';
 
-/// قائمة المحادثات (الرسائل المباشرة بين الشركات والمبتكرين)
 class MessagesScreen extends StatelessWidget {
   const MessagesScreen({super.key});
 
@@ -89,11 +88,9 @@ class MessagesScreen extends StatelessWidget {
   }
 }
 
-/// محادثة مباشرة مع طرف واحد
 class ChatScreen extends StatefulWidget {
   final String otherUid, otherName;
 
-  /// عنوان الحل/الفكرة اللي بدأت منها المحادثة (يظهر أعلى الشاشة)
   final String? contextTitle;
   const ChatScreen({super.key, required this.otherUid, required this.otherName, this.contextTitle});
 

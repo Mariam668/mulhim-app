@@ -3,9 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 import '../widgets/feature_card.dart';
 
-/// شاشة "مميزات منصة مُلهم" — نسخة المبتكر.
-/// ملاحظة: عنصر "حماية أفكارك IP" الأصلي استُبدل بـ"توثيق فوري للمشاركات"
-/// اتساقًا مع قرار حذف موضوع الملكية الفكرية من المشروع.
 class InnovatorFeaturesScreen extends StatelessWidget {
   const InnovatorFeaturesScreen({super.key});
 

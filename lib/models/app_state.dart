@@ -26,8 +26,6 @@ class AppNotification {
   String get time => timeAgoText(createdAt);
 }
 
-/// الإشعارات الحقيقية من Firestore (مجموعة notifications).
-/// كل إشعار له toUid، وكل مستخدم يرى إشعاراته فقط.
 class AppState extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;
@@ -84,7 +82,6 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  /// يرسل إشعارًا لمستخدم محدد
   static Future<void> send({
     required String toUid,
     required String title,

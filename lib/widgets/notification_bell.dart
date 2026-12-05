@@ -3,7 +3,6 @@ import '../models/app_state.dart';
 import '../screens/notifications_screen.dart';
 import '../theme/app_theme.dart';
 
-/// جرس الإشعارات مع عدّاد غير المقروء — يفتح شاشة الإشعارات.
 class NotificationBell extends StatelessWidget {
   final bool isCompany;
   const NotificationBell({super.key, required this.isCompany});

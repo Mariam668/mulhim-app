@@ -11,8 +11,6 @@ import 'suspended_screen.dart';
 
 enum LoginRole { innovator, company, admin }
 
-/// تسجيل الدخول: مبتكر / شركة / أدمن.
-/// (تجريبي: أي بيانات غير فارغة تدخل المبتكر والشركة، والأدمن ببيانات ثابتة. لاحقًا Firebase Auth.)
 class LoginScreen extends StatefulWidget {
   final LoginRole initialRole;
   const LoginScreen({super.key, this.initialRole = LoginRole.innovator});
@@ -107,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // خيار الأدمن لا يظهر للمستخدمين؛ يُفتح فقط من المدخل السري في شاشة الترحيب
+
     final isAdminMode = widget.initialRole == LoginRole.admin;
     final roles = [
       (LoginRole.innovator, 'مبتكر', Icons.person_outline),

@@ -5,21 +5,16 @@ import 'ai_config.dart';
 import 'current_user.dart';
 import 'embedding_service.dart';
 
-/// نتيجة فحص التشابه
 class SimilarityResult {
-  /// أعلى نسبة تشابه (0 إلى 1)
+
   final double score;
 
-  /// نسب الأفكار المشابهة (30% فأكثر) من الأعلى للأقل — بدون كشف أي تفاصيل
   final List<int> percents;
 
-  /// الرقم المرجعي لأقرب فكرة (للأدمن فقط في التنبيهات)
   final String? topReference;
 
-  /// هل استُخدم التحليل الدلالي (نموذج Gemini)؟ وإلا مطابقة نصية فقط
   final bool semantic;
 
-  /// متجه المعنى للنص (يُحفظ مع البصمة)
   final List<double>? embedding;
 
   const SimilarityResult({
@@ -38,25 +33,12 @@ class _Fingerprint {
   _Fingerprint(this.ownerId, this.referenceNo, this.kind, this.challengeId, this.grams, this.emb);
 }
 
-/// كشف التكرار (Similarity / Duplicate Detection).
-///
-/// طبقتان:
-/// 1) التحليل الدلالي بالذكاء الاصطناعي: نموذج Gemini Embedding يحوّل النص لمتجه
-///    يمثّل معناه، وتُقاس القرابة بـ Cosine Similarity — فيكشف إعادة الصياغة
-///    وتغيير الكلمات.
-/// 2) المطابقة النصية (بصمة hash للكلمات + معامل Dice) — تعمل كاحتياط لو تعذّر
-///    الذكاء الاصطناعي، وتلتقط النسخ الحرفي.
-/// النتيجة النهائية = الأعلى بين الطبقتين. تُحفظ البصمات (أرقام فقط) في
-/// fingerprints، فلا يقرأ أحد نص أفكار غيره منها.
 class SimilarityService {
-  /// أقل نسبة نعتبرها "تشابه ملحوظ" ونعرضها للمستخدم
+
   static const double showThreshold = 0.30;
 
-  /// نسبة تُنشأ عندها تنبيه للأدمن
   static const double alertThreshold = 0.70;
 
-  /// معايرة التشابه الدلالي: cosine ≤ floor ⇒ 0%، و cosine = 1 ⇒ 100%
-  /// (قيم Gemini للنصوص غير المرتبطة تصل غالبًا إلى نحو 0.80 — معايَرة بالتجربة). تُعدَّل بعد التجربة لو لزم.
   static const double semanticFloor = 0.80;
 
   static double calibrate(double cos) => ((cos - semanticFloor) / (1 - semanticFloor)).clamp(0.0, 1.0);
@@ -70,10 +52,9 @@ class SimilarityService {
     'the', 'and', 'for', 'with', 'that', 'this', 'from', 'are', 'was',
   };
 
-  // ---------- المعالجة اللغوية ----------
   static String _normalize(String s) {
     var t = s.toLowerCase();
-    t = t.replaceAll(RegExp('[ً-ٟـ]'), ''); // التشكيل والتطويل
+    t = t.replaceAll(RegExp('[ً-ٟـ]'), '');
     t = t.replaceAll(RegExp('[أإآ]'), 'ا').replaceAll('ة', 'ه').replaceAll('ى', 'ي');
     return t;
   }
@@ -90,7 +71,6 @@ class SimilarityService {
     return out;
   }
 
-  /// hash بسيط (djb2) آمن على الويب والموبايل
   static int _hash(String s) {
     var h = 5381;
     for (final c in s.codeUnits) {
@@ -99,7 +79,6 @@ class SimilarityService {
     return h;
   }
 
-  /// بصمة النص: كلمات + أزواج كلمات (حد أقصى 400 عنصر)
   static Set<int> fingerprint(String title, String desc) {
     final words = _tokens('$title $title $desc');
     final set = <int>{};
@@ -122,7 +101,6 @@ class SimilarityService {
     return 2 * inter / (a.length + b.length);
   }
 
-  // ---------- التحميل ----------
   Future<void> _load({bool force = false}) async {
     final fresh = _cacheTime != null && DateTime.now().difference(_cacheTime!).inSeconds < 30;
     if (!force && fresh) return;
@@ -145,25 +123,21 @@ class SimilarityService {
     _cacheTime = DateTime.now();
   }
 
-  /// يفحص نصًا ويقارنه بأعمال الآخرين ضمن النطاق نفسه فقط:
-  /// - حل: يُقارن بحلول الآخرين على التحدي نفسه (challengeId إجباري).
-  /// - فكرة: تُقارن بالأفكار المستقلة الأخرى فقط، لا بالحلول.
-  /// يرجّع null لو النص قصير أو تعذّر الفحص.
   Future<SimilarityResult?> check(String title, String desc,
       {required String kind, String? challengeId, bool force = false}) async {
     try {
       if (kind == 'solution' && (challengeId == null || challengeId.isEmpty)) return null;
       final mine = fingerprint(title, desc);
-      if (mine.length < 6) return null; // نص قصير جدًا
+      if (mine.length < 6) return null;
       await _load(force: force);
-      // التحليل الدلالي بالذكاء الاصطناعي (null لو المفتاح غير مضبوط أو تعذّر الاتصال)
+
       final emb = aiEnabled ? await embeddingService.embed('$title\n$desc') : null;
       final uid = FirebaseAuth.instance.currentUser?.uid;
       final scored = <(double, String)>[];
       for (final f in _cache) {
-        if (f.ownerId == uid) continue; 
-        if (f.kind != kind) continue; 
-        if (kind == 'solution' && f.challengeId != challengeId) continue; 
+        if (f.ownerId == uid) continue;
+        if (f.kind != kind) continue;
+        if (kind == 'solution' && f.challengeId != challengeId) continue;
         var s = _dice(mine, f.grams);
         if (emb != null && f.emb != null) {
           final sem = calibrate(EmbeddingService.cosine(emb, f.emb!));
@@ -186,10 +160,8 @@ class SimilarityService {
     }
   }
 
-  /// يسجّل بصمة حل/فكرة بعد إرسالها، وينشئ تنبيهًا للأدمن لو التشابه عالي.
-  /// لا يرمي أخطاء أبدًا — فشله ما يوقف الإرسال.
   Future<void> register({
-    required String kind, // solution | idea
+    required String kind,
     required String referenceNo,
     required String title,
     required String desc,

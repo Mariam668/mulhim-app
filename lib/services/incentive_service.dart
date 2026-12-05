@@ -5,9 +5,8 @@ import '../models/app_state.dart';
 import 'current_user.dart';
 import 'messages_store.dart';
 
-/// حافز التحدي المستحق على الشركة عند أول اطلاع على التفاصيل الخاصة لحل مقبول.
 class Incentive {
-  final String type; // money | partnership | none
+  final String type;
   final int amount;
   final bool fulfilled;
   const Incentive(this.type, this.amount, this.fulfilled);
@@ -30,7 +29,6 @@ class IncentiveService {
     return int.tryParse(buf.toString()) ?? 0;
   }
 
-  /// يقرأ حافز التحدي المرتبط بالحل، وهل سبق تنفيذه.
   static Future<Incentive?> forSolution(String solutionId) async {
     try {
       final db = FirebaseFirestore.instance;
@@ -50,7 +48,6 @@ class IncentiveService {
     }
   }
 
-  /// الشركة تدفع المكافأة المالية ويصل المبتكر إشعار.
   static Future<String?> payReward({
     required String solutionId,
     required String title,
@@ -76,7 +73,6 @@ class IncentiveService {
     }
   }
 
-  /// الشركة ترسل وثيقة الشراكة للمبتكر عبر الرسائل.
   static Future<String?> sendPartnership({
     required String solutionId,
     required String title,

@@ -6,10 +6,8 @@ import '../services/account_status_store.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 
-/// أكبر حجم لصورة السجل التجاري (بالبايت)
 const int kMaxCrBytes = 700 * 1024;
 
-/// يفتح اختيار صورة السجل التجاري. يرجّع null إذا ألغت أو الصورة كبيرة.
 Future<Uint8List?> pickCommercialRegImage(BuildContext context) async {
   final res = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
   if (res == null || res.files.isEmpty) return null;
@@ -26,7 +24,6 @@ Future<Uint8List?> pickCommercialRegImage(BuildContext context) async {
   return bytes;
 }
 
-/// رسالة تمنع الإجراء إذا كانت الشركة غير معتمدة. ترجّع true إذا مسموح.
 bool ensureApprovedCompany(BuildContext context) {
   if (accountStatus.isApproved) return true;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -40,7 +37,6 @@ bool ensureApprovedCompany(BuildContext context) {
   return false;
 }
 
-/// شريط حالة حساب الشركة: قيد المراجعة / مرفوض مع الأسباب وزر إعادة الإرسال
 class AccountStatusBanner extends StatefulWidget {
   const AccountStatusBanner({super.key});
 

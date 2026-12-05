@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// شعار مُلهم — الآن يستخدم الصورة الحقيقية المستخرجة من التقرير
-/// الأصلي (assets/images/mulhim_logo.png)، مو تقريب نصي.
 class MulhimLogo extends StatelessWidget {
   final double size;
-  final bool light; // true = نسخة فاتحة فوق خلفية بنفسجية غامقة (مو مستخدمة حاليًا)
+  final bool light;
 
   const MulhimLogo({super.key, this.size = 40, this.light = false});
 

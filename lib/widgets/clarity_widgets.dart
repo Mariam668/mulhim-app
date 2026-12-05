@@ -5,8 +5,6 @@ import '../services/clarity_service.dart';
 import '../theme/app_theme.dart';
 import 'info_sheet.dart';
 
-/// نافذة تقييم وضوح التحدي (مجهولة). ترجّع true إذا أُرسل التقييم.
-/// لا تظهر إذا سبق للمبتكر تقييم هذا التحدي.
 Future<bool> showClarityDialog(BuildContext context, {required String challengeId}) async {
   if (await ClarityService.hasRated(challengeId)) return false;
   if (!context.mounted) return false;
@@ -82,7 +80,6 @@ Future<bool> showClarityDialog(BuildContext context, {required String challengeI
   return sent == true;
 }
 
-/// بطاقة تذكير المبتكر بتقييم وضوح التحدي (تظهر بعد التقديم وقبل قرار الشركة).
 class ClarityPrompt extends StatefulWidget {
   final String challengeId, innovatorId, status;
   const ClarityPrompt({super.key, required this.challengeId, required this.innovatorId, required this.status});
@@ -131,7 +128,6 @@ class _ClarityPromptState extends State<ClarityPrompt> {
   }
 }
 
-/// ملخص وضوح التحدي لصاحب التحدي: لا يظهر إلا بعد 3 تقييمات على الأقل.
 class ClaritySummaryCard extends StatelessWidget {
   final String challengeId;
   const ClaritySummaryCard({super.key, required this.challengeId});

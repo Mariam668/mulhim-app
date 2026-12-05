@@ -6,19 +6,12 @@ import '../models/app_data.dart';
 import '../models/app_state.dart';
 import 'current_user.dart';
 
-/// مهلة دفع الشركة بعد موافقة المبتكر
 const Duration kPaymentWindow = Duration(hours: 48);
 
 class PurchaseRequest {
   final String id, ideaId, ideaTitle, companyId, companyName, innovatorId, innovatorName, referenceNo, cardLast4;
   final int price;
 
-  /// pending: طلب غير ملزم بانتظار المبتكر
-  /// reserved: وافق المبتكر وحُجزت الفكرة، وبانتظار الدفع خلال 48 ساعة
-  /// held: دفعت الشركة والمبلغ محجوز لدى المنصة
-  /// delivered: سلّم المبتكر الفكرة وبانتظار تأكيد الاستلام
-  /// transferred: أكدت الشركة الاستلام وتحوّل المبلغ للمبتكر (approved قديم بنفس المعنى)
-  /// rejected | cancelled (انتهت مهلة الدفع) | no_agreement (قرار الشركة بعدم المتابعة بعد النقاش، بلا دفع)
   String status;
   final DateTime? createdAt;
   final DateTime? paymentDeadline;
@@ -87,7 +80,6 @@ class PurchaseRequest {
     return status;
   }
 
-  /// الوقت المتبقي لمهلة الدفع (فقط في حالة الحجز)
   String get deadlineText {
     final dl = paymentDeadline;
     if (status != 'reserved' || dl == null) return '';
@@ -99,9 +91,6 @@ class PurchaseRequest {
   }
 }
 
-/// طلبات شراء الأفكار (Firestore: purchases).
-/// - الشركة: تطلب، ثم تدفع بعد الحجز، ثم تؤكد الاستلام
-/// - المبتكر: يقبل طلبًا واحدًا في كل مرة ثم يؤكد التسليم بعد الدفع
 class PurchasesStore extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;
@@ -113,7 +102,6 @@ class PurchasesStore extends ChangeNotifier {
   List<PurchaseRequest> get items => _items;
   List<PurchaseRequest> get completed => _items.where((p) => p.isDone).toList();
 
-  /// الصفقات الجارية (قيد التنفيذ ولم تنتهِ)
   int get pendingCount => _items.where((p) => p.isActive).length;
 
   PurchaseRequest? latestForIdea(String ideaId) {
@@ -126,7 +114,6 @@ class PurchasesStore extends ChangeNotifier {
   List<PurchaseRequest> pendingForIdea(String ideaId) =>
       _items.where((p) => p.ideaId == ideaId && p.status == 'pending').toList();
 
-  /// الصفقات الجارية أو المكتملة لفكرة (غير الطلبات المعلّقة)
   List<PurchaseRequest> progressForIdea(String ideaId) => _items
       .where((p) => p.ideaId == ideaId && (p.status == 'reserved' || p.status == 'held' || p.status == 'delivered' || p.isDone))
       .toList();
@@ -179,8 +166,6 @@ class PurchasesStore extends ChangeNotifier {
     );
   }
 
-  /// إلغاء الحجز تلقائيًا إذا انتهت مهلة الـ 48 ساعة دون دفع، وإرجاع الفكرة متاحة.
-  /// يعمل عند أي طرف يفتح التطبيق (الشركة أو المبتكر)، ولا يلغي إلا مرة واحدة.
   Future<void> _releaseExpired() async {
     final now = DateTime.now();
     for (final p in List<PurchaseRequest>.of(_items)) {
@@ -221,7 +206,6 @@ class PurchasesStore extends ChangeNotifier {
     }
   }
 
-  /// الشركة ترسل طلب شراء (غير ملزم). يرجّع رسالة خطأ أو null.
   Future<String?> request(IdeaItem idea) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return 'انتهت الجلسة، سجّل الدخول من جديد';
@@ -254,7 +238,6 @@ class PurchasesStore extends ChangeNotifier {
     }
   }
 
-  /// الشركة تسجّل قرار "لا اتفاق" بعد النقاش: لا دفع، والتفاصيل الخاصة تبقى مخفية.
   Future<String?> recordNoAgreement(IdeaItem idea) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return 'انتهت الجلسة، سجّل الدخول من جديد';
@@ -284,7 +267,6 @@ class PurchasesStore extends ChangeNotifier {
     }
   }
 
-  /// المبتكر يقبل أو يرفض الطلب. القبول يحجز الفكرة للشركة 48 ساعة، ولا يُقبل طلب ثانٍ أثناء الحجز.
   Future<String?> respond(PurchaseRequest p, bool accept) async {
     try {
       final db = FirebaseFirestore.instance;
@@ -327,7 +309,6 @@ class PurchasesStore extends ChangeNotifier {
     }
   }
 
-  /// الشركة تدفع (بيئة تجريبية): يُحفظ آخر 4 أرقام من البطاقة فقط، والمبلغ يبقى محجوزًا لدى المنصة.
   Future<String?> pay(PurchaseRequest p, String cardLast4) async {
     try {
       final ref = FirebaseFirestore.instance.collection('purchases').doc(p.id);
@@ -353,7 +334,6 @@ class PurchasesStore extends ChangeNotifier {
     }
   }
 
-  /// المبتكر يؤكد أنه سلّم الفكرة بعد دفع الشركة.
   Future<String?> markDelivered(PurchaseRequest p) async {
     try {
       final ref = FirebaseFirestore.instance.collection('purchases').doc(p.id);
@@ -372,7 +352,6 @@ class PurchasesStore extends ChangeNotifier {
     }
   }
 
-  /// الشركة تؤكد الاستلام: يتحوّل المبلغ للمبتكر وتصير الفكرة مباعة وتختفي من السوق.
   Future<String?> confirmReceipt(PurchaseRequest p) async {
     try {
       final db = FirebaseFirestore.instance;

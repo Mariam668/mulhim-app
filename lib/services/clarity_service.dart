@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-/// ملخص تقييمات وضوح تحدي (يراه صاحب التحدي فقط، وبعد وصول 3 تقييمات على الأقل)
 class ClaritySummary {
   final int count, descClear, criteriaClear;
   const ClaritySummary(this.count, this.descClear, this.criteriaClear);
@@ -12,10 +11,6 @@ class ClaritySummary {
   int get criteriaPercent => count == 0 ? 0 : (criteriaClear * 100 / count).round();
 }
 
-/// تقييم المبتكر لوضوح التحدي بشكل مجهول.
-/// - جانبان: (الوصف والمتطلبات) و(معايير التقييم)، وكل جانب "واضح" أو "غير واضح".
-/// - مستند التقييم لا يحمل هوية المبتكر ولا وقتًا، حتى لا تعرف الشركة من قيّم.
-/// - منع التكرار يتم بمستند منفصل (clarityVoters) لا تقرأه إلا صاحبه.
 class ClarityService {
   static const int minRatings = 3;
 
@@ -29,11 +24,10 @@ class ClarityService {
       return d.exists;
     } catch (e) {
       debugPrint('clarity hasRated error: $e');
-      return true; // عند الشك لا نزعج المستخدم بالتقييم
+      return true;
     }
   }
 
-  /// يرسل التقييم. يرجّع رسالة خطأ أو null عند النجاح.
   static Future<String?> submit({
     required String challengeId,
     required bool descClear,
@@ -64,7 +58,6 @@ class ClarityService {
     }
   }
 
-  /// ملخص تقييمات تحدي تملكه الشركة الحالية.
   static Future<ClaritySummary> summaryFor(String challengeId) async {
     final uid = _uid;
     if (uid == null) return const ClaritySummary(0, 0, 0);

@@ -3,7 +3,6 @@ import 'app_data.dart' show timeAgoText;
 
 enum RequestStatus { pending, approved, rejected }
 
-/// طلب وصول شركة إلى ملفات حل مبتكر (يُحفظ في Firestore: accessRequests)
 class AccessRequest {
   final String id, solutionId, solutionTitle, challengeTitle;
   final String companyId, companyName, innovatorId, innovatorName, message;

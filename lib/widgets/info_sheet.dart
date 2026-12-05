@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 
-/// نافذة سفلية بسيطة لعرض تفاصيل أي عنصر (صف عنوان/قيمة + ملاحظة + أزرار).
 void showInfoSheet(
   BuildContext context, {
   required String title,

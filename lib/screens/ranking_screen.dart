@@ -5,7 +5,6 @@ import '../services/ranking_store.dart';
 import '../theme/app_theme.dart';
 import 'search_screen.dart' show InnovatorPublicProfileScreen;
 
-/// ترتيب المبتكرين حسب النقاط المتراكمة (ترتيب عادي بدون ذكاء اصطناعي).
 class RankingScreen extends StatefulWidget {
   const RankingScreen({super.key});
 

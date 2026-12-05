@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 
-/// نافذة بيانات البطاقة: لا يُحفظ من البطاقة إلا آخر 4 أرقام.
-/// لو مُرّر ackText يظهر مربع إقرار لازم يُحدَّد قبل الدفع.
-/// ترجّع آخر 4 أرقام عند التأكيد، أو null إذا ألغى المستخدم.
 Future<String?> showCardDialog(
   BuildContext context, {
   required String title,

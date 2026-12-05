@@ -5,8 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '../models/app_state.dart';
 
-/// بيانات لوحة الأدمن (قراءة كل المجموعات) + إجراءات الإدارة.
-/// يبدأ عند فتح لوحة الأدمن ويتوقف عند إغلاقها.
 class AdminStore extends ChangeNotifier {
   final List<StreamSubscription<QuerySnapshot<Map<String, dynamic>>>> _subs = [];
 
@@ -18,7 +16,7 @@ class AdminStore extends ChangeNotifier {
   List<Map<String, dynamic>> similarityAlerts = [];
   List<Map<String, dynamic>> accessLogs = [];
   List<Map<String, dynamic>> challengeReports = [];
-  /// تنبيهات الإدارة: محتوى محظور مُنع، تحدٍ أُخفي، بلاغات جديدة (إشعارات toUid = admin)
+
   List<Map<String, dynamic>> adminAlerts = [];
 
   List<Map<String, dynamic>> get companies => users.where((u) => u['role'] == 'company').toList();
@@ -72,8 +70,6 @@ class AdminStore extends ChangeNotifier {
     _subs.clear();
   }
 
-  /// يغيّر حالة حساب: approved | rejected | suspended | pending
-  /// reasons: أسباب الرفض (للشركة) أو سبب الإيقاف
   Future<String?> setUserStatus(Map<String, dynamic> user, String status, {List<String> reasons = const []}) async {
     try {
       await FirebaseFirestore.instance.collection('users').doc(user['id'] as String).update({
@@ -118,7 +114,6 @@ class AdminStore extends ChangeNotifier {
     }
   }
 
-  /// صورة السجل التجاري للشركة (تُقرأ عند المراجعة فقط)
   Future<Uint8List?> commercialRegImage(String uid) async {
     try {
       final d = await FirebaseFirestore.instance.collection('companyDocs').doc(uid).get();
@@ -131,7 +126,6 @@ class AdminStore extends ChangeNotifier {
     }
   }
 
-  // ---------- إحصائيات ----------
   int countUsers(List<Map<String, dynamic>> list, String status) =>
       list.where((u) => (u['status'] ?? 'approved') == status).length;
 
@@ -146,7 +140,6 @@ class AdminStore extends ChangeNotifier {
     return list.where((u) => (time(u) ?? DateTime(2000)).isAfter(start)).length;
   }
 
-  /// حالة عملية الشراء بعد توحيد القديم (approved = مكتملة)
   static String purchaseState(Map<String, dynamic> p) {
     final s = (p['status'] ?? 'pending') as String;
     return s == 'approved' ? 'transferred' : s;
@@ -154,11 +147,9 @@ class AdminStore extends ChangeNotifier {
 
   int purchasesIn(String state) => purchases.where((p) => purchaseState(p) == state).length;
 
-  /// بلاغات تحدٍ معيّن (الأحدث أولًا)
   List<Map<String, dynamic>> reportsOf(String challengeId) =>
       challengeReports.where((r) => r['challengeId'] == challengeId).toList();
 
-  /// الأدمن يؤكد المخالفة: يُخفى التحدي (لا يُحذف) وتُغلق بلاغاته، وتُشعَر الشركة.
   Future<String?> confirmViolation(String id, String companyId, String title) async {
     try {
       final db = FirebaseFirestore.instance;
@@ -180,8 +171,6 @@ class AdminStore extends ChangeNotifier {
     }
   }
 
-  /// الأدمن يرفض البلاغ: يبقى التحدي ظاهرًا (أو يُستعاد لو كان مخفيًا) وتُغلق بلاغاته، وتُشعَر الشركة.
-  /// لا يوجد حذف للتحديات.
   Future<String?> restoreChallenge(String id, {String companyId = '', String title = ''}) async {
     try {
       final db = FirebaseFirestore.instance;

@@ -3,9 +3,6 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// خدمة الحسابات: إنشاء حساب + تسجيل دخول + خروج.
-/// بيانات المستخدم تنحفظ في Firestore بمجموعة users (مستند لكل مستخدم باسم uid).
-/// بيانات دخول الأدمن (تجريبية للمشروع الأكاديمي؛ تُغيَّر قبل أي نشر حقيقي)
 const kAdminEmail = 'admin@mulhim.com';
 const kAdminPassword = String.fromEnvironment('ADMIN_PASSWORD');
 
@@ -15,7 +12,6 @@ class AuthService {
   static final FirebaseAuth _auth = FirebaseAuth.instance;
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  /// role: 'innovator' أو 'company'
   static Future<void> register({
     required String email,
     required String password,
@@ -35,7 +31,7 @@ class AuthService {
         'name': name,
         'email': email.trim(),
         'role': role,
-        // الشركة تنتظر موافقة الأدمن، والمبتكر مفعّل مباشرة
+
         'status': role == 'company' ? 'pending' : 'approved',
         'points': 0,
         if (phone != null && phone.isNotEmpty) 'phone': phone,
@@ -43,7 +39,7 @@ class AuthService {
         if (commercialReg != null && commercialReg.isNotEmpty) 'commercialReg': commercialReg,
         'createdAt': FieldValue.serverTimestamp(),
       });
-      // صورة السجل التجاري تُحفظ في مستند منفصل لا يقرؤه إلا صاحبه والأدمن
+
       if (role == 'company' && crImage != null) {
         batch.set(_db.collection('companyDocs').doc(user.uid), {
           'name': name,
@@ -53,16 +49,14 @@ class AuthService {
       }
       await batch.commit();
     } catch (e) {
-      // إذا فشل حفظ البيانات نحذف الحساب عشان ما يبقى حساب ناقص
+
       await user.delete();
       rethrow;
     }
   }
 
-  /// سبب الإيقاف لو كان الحساب الذي سجّل الدخول موقوفًا، وإلا null
   static String? suspendReason;
 
-  /// يرجّع نوع الحساب (innovator / company)
   static Future<String> login({required String email, required String password}) async {
     final cred = await _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
     final doc = await _db.collection('users').doc(cred.user!.uid).get();
@@ -76,11 +70,10 @@ class AuthService {
       final why = ((data['suspendReason'] ?? '') as String).trim();
       suspendReason = why.isEmpty ? 'لم يُذكر سبب' : why;
     }
-    // الشركة قيد المراجعة أو المرفوضة تدخل بصلاحيات محدودة وترى حالتها داخل التطبيق
+
     return data['role'] as String;
   }
 
-  /// الشركة المرفوضة تعدّل صورة السجل وتعيد الإرسال للمراجعة
   static Future<void> resubmitCompany(Uint8List crImage) async {
     final uid = _auth.currentUser!.uid;
     final name = _auth.currentUser!.displayName ?? '';
@@ -98,7 +91,6 @@ class AuthService {
     await batch.commit();
   }
 
-  /// دخول الأدمن بحساب Firebase حقيقي (يُنشأ تلقائيًا في أول دخول ببيانات الأدمن المحددة)
   static Future<void> adminLogin({required String email, required String password}) async {
     const bad = 'بيانات دخول الأدمن غير صحيحة';
     if (email.trim().toLowerCase() != kAdminEmail) throw bad;
@@ -129,7 +121,6 @@ class AuthService {
 
   static Future<void> signOut() => _auth.signOut();
 
-  /// رسالة عربية مفهومة لأي خطأ
   static String messageFor(Object e) {
     if (e is FirebaseAuthException) {
       switch (e.code) {

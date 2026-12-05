@@ -4,13 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'ai_config.dart';
 
-/// خدمة التضمين الدلالي (Semantic Embeddings) عبر Gemini API.
-/// تحوّل أي نص (عربي أو إنجليزي) إلى متجه، وتُقاس "قرابة المعنى" بين نصّين
-/// بحساب Cosine Similarity بين متجهيهما — فتكشف التشابه حتى لو اختلفت الكلمات.
 class EmbeddingService {
   final Map<String, List<double>> _cache = {};
 
-  /// آخر خطأ (للتشخيص)
   String? lastError;
 
   static List<double> _normalize(List<double> v) {
@@ -23,7 +19,6 @@ class EmbeddingService {
     return [for (final x in v) x / n];
   }
 
-  /// التشابه الجيبي بين متجهين (مطبّعين) — من -1 إلى 1
   static double cosine(List<double> a, List<double> b) {
     final n = min(a.length, b.length);
     double dot = 0;
@@ -43,7 +38,6 @@ class EmbeddingService {
     return r?.first;
   }
 
-  /// يرجّع متجهًا لكل نص بنفس الترتيب، أو null لو تعذّر (لا مفتاح/لا شبكة/خطأ).
   Future<List<List<double>>?> embedMany(List<String> texts) async {
     if (!aiEnabled || texts.isEmpty) return null;
     final cleaned = [for (final t in texts) _clean(t)];

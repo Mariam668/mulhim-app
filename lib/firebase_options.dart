@@ -1,7 +1,5 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 
-/// إعدادات اتصال التطبيق بمشروع Firebase (mulhim-app).
-/// حاليًا نسخة الويب فقط (للتجربة على Chrome). لاحقًا نضيف أندرويد/iOS لما يجهز الجوال.
 class DefaultFirebaseOptions {
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyA_Rh_x1kEcadMYdjqHVUJ_c2BCnscpOx8',

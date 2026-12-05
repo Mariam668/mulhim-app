@@ -22,8 +22,7 @@ class MulhimApp extends StatelessWidget {
       locale: const Locale('ar'),
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
-        // يحصر التطبيق بعرض جوال (430px) حتى لو شغلتيه بمتصفح أو شاشة
-        // لابتوب عريضة، نفس معاينة تصميم بفيجما — يحل مشكلة الكروت الممدودة.
+
         child: Container(
           color: const Color(0xFFE5E5E5),
           child: Center(
@@ -34,8 +33,7 @@ class MulhimApp extends StatelessWidget {
           ),
         ),
       ),
-      // نقطة البداية الحقيقية: شاشة الترحيب → اختيار نوع الحساب →
-      // التسجيل → (المبتكر: اختيار الاهتمامات) → الصفحة الرئيسية
+
       home: const WelcomeScreen(),
     );
   }

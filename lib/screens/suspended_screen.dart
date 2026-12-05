@@ -5,7 +5,6 @@ import '../theme/app_theme.dart';
 import 'support_screen.dart';
 import 'welcome_screen.dart';
 
-/// شاشة الحساب الموقوف: تعرض سبب الإيقاف وتتيح خدمة العملاء لطلب المراجعة فقط.
 class SuspendedScreen extends StatelessWidget {
   final String role;
   final String reason;

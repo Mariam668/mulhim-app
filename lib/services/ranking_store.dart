@@ -11,17 +11,14 @@ class RankedInnovator {
   const RankedInnovator(this.uid, this.name, this.points);
 }
 
-/// نتيجة ملاءمة مبتكر لتحدٍّ معيّن (ذكاء اصطناعي)
 class FitResult {
   final RankedInnovator who;
-  final int percent; // الملاءمة النهائية 0-100
-  final int expertise; // تطابق خبرته السابقة مع التحدي 0-100
-  final bool hasEvidence; // هل عنده مشاركات سابقة للمقارنة؟
+  final int percent;
+  final int expertise;
+  final bool hasEvidence;
   const FitResult(this.who, this.percent, this.expertise, this.hasEvidence);
 }
 
-/// ترتيب المبتكرين حسب النقاط (ميزة الـAI الثالثة: Innovator Ranking).
-/// يقرأ مستخدمي role == innovator ويرتّبهم تنازليًا حسب points.
 class RankingStore extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;
@@ -30,7 +27,6 @@ class RankingStore extends ChangeNotifier {
 
   List<RankedInnovator> get all => _list;
 
-  /// ترتيب المستخدم (يبدأ من 1)، أو null إن لم يكن مبتكرًا
   int? rankOf(String? uid) {
     if (uid == null) return null;
     final i = _list.indexWhere((r) => r.uid == uid);
@@ -77,7 +73,7 @@ class RankingStore extends ChangeNotifier {
             (m['points'] as num?)?.toInt() ?? 0,
           ));
         }
-        // الأعلى نقاطًا أولًا، وعند التساوي بالاسم لثبات الترتيب
+
         list.sort((a, b) {
           final c = b.points.compareTo(a.points);
           return c != 0 ? c : a.name.compareTo(b.name);
@@ -89,10 +85,6 @@ class RankingStore extends ChangeNotifier {
     );
   }
 
-  /// ترتيب المبتكرين حسب ملاءمتهم لتحدٍّ معيّن — ذكاء اصطناعي (Embeddings):
-  /// يُقارَن معنى وصف التحدي بمعنى مشاركات كل مبتكر السابقة (متجهاتها محفوظة في
-  /// fingerprints)، ويُدمج مع النقاط: 70% تطابق الخبرة + 30% النقاط.
-  /// يرجّع null لو الذكاء الاصطناعي غير متاح.
   Future<List<FitResult>?> rankForChallenge(String title, String desc) async {
     if (!aiEnabled) return null;
     final cv = await embeddingService.embed('$title\n$desc');
@@ -111,7 +103,7 @@ class RankingStore extends ChangeNotifier {
     }
     final maxPts = _list.fold<int>(0, (a, r) => r.points > a ? r.points : a);
     const floor = 0.72;
-    const ceil = 0.92; // معايرة: نصوص غير مرتبطة تقترب من هذه القيمة
+    const ceil = 0.92;
     final out = <FitResult>[];
     for (final r in _list) {
       final cos = best[r.uid];

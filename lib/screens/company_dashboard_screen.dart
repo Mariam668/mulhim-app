@@ -249,7 +249,6 @@ class CompanyDashboardScreen extends StatelessWidget {
     );
   }
 
-  /// يفتح الشاشة فقط لو حساب الشركة معتمد، وإلا تظهر رسالة "غير مصرح"
   void _go(BuildContext context, Widget screen) {
     if (!ensureApprovedCompany(context)) return;
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));

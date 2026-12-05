@@ -7,7 +7,6 @@ import '../theme/app_theme.dart';
 import '../widgets/info_sheet.dart';
 import 'idea_creation_screen.dart';
 
-/// أفكاري في السوق (المبتكر): نشر فكرة جديدة + إدارة طلبات الشراء ومراحل الصفقة
 class MyIdeasScreen extends StatelessWidget {
   const MyIdeasScreen({super.key});
 
@@ -122,7 +121,7 @@ class _IdeaTile extends StatelessWidget {
             const SizedBox(height: 4),
             Text('المرجع: ${idea.referenceNo}', style: GoogleFonts.tajawal(fontSize: 10, color: AppColors.textMuted)),
           ],
-          // الصفقة الجارية أو المكتملة
+
           for (final p in progress) ...[
             const Divider(height: 20),
             Text('صفقة مع ${p.companyName}', style: GoogleFonts.tajawal(fontSize: 12, fontWeight: FontWeight.bold)),
@@ -144,7 +143,7 @@ class _IdeaTile extends StatelessWidget {
               Text('الرقم المرجعي: ${p.referenceNo}', style: GoogleFonts.tajawal(fontSize: 10, color: AppColors.textMuted)),
             ],
           ],
-          // طلبات شراء جديدة بانتظار ردك
+
           for (final p in pending) ...[
             const Divider(height: 20),
             Text('طلب شراء من ${p.companyName}', style: GoogleFonts.tajawal(fontSize: 12, fontWeight: FontWeight.bold)),

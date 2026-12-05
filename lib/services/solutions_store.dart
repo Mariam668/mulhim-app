@@ -6,10 +6,6 @@ import '../models/app_data.dart';
 import '../models/app_state.dart';
 import 'current_user.dart';
 
-/// يسمع لمجموعة solutions في Firestore:
-/// - الشركة: ترى الحلول المقدّمة لتحدياتها
-/// - المبتكر: يرى الحلول اللي قدّمها هو
-/// الترتيب دائمًا حسب وقت الوصول (الأول وصولًا أولًا).
 class SolutionsStore extends ChangeNotifier {
   StreamSubscription<User?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;
@@ -31,15 +27,9 @@ class SolutionsStore extends ChangeNotifier {
     return '$prefix-${now.year}${two(now.month)}${two(now.day)}-$tail';
   }
 
-  /// هل يحق للمبتكر إعادة تقديم هذا الحل؟ (بعد الرفض الأول فقط، ومرة واحدة)
   bool canResubmit(SolutionItem s) =>
       s.status == 'rejected' && s.attempt <= 1 && !_items.any((x) => x.parentId == s.id);
 
-  /// الشركة تقبل أو ترفض حلًا.
-  /// - القبول: نقاط القبول + شارة رقمية موثّقة.
-  /// - الرفض: يلزم سبب جاهز واحد على الأقل. نقاط التقدير تُمنح في أول رفض فقط،
-  ///   والرفض الثاني (بعد إعادة التقديم) نهائي بدون نقاط.
-  /// يرجّع رسالة خطأ أو null عند النجاح.
   Future<String?> decide(SolutionItem s, bool accept, {List<String> reasons = const []}) async {
     try {
       if (!accept && reasons.isEmpty) return 'اختر سببًا واحدًا على الأقل للرفض';
@@ -50,7 +40,7 @@ class SolutionsStore extends ChangeNotifier {
         return 'تم البتّ في هذا الحل من قبل';
       }
       final bool firstAttempt = s.attempt <= 1;
-      // النقاط يمنحها النظام: قبول = kAcceptPoints، أول رفض = kRecognitionPoints، رفض نهائي = 0
+
       final int points = accept ? kAcceptPoints : (firstAttempt ? kRecognitionPoints : 0);
       final badgeNo = accept ? _code('MLH-B', s.id) : null;
       final batch = db.batch();
@@ -84,8 +74,6 @@ class SolutionsStore extends ChangeNotifier {
     }
   }
 
-  /// يُستدعى عند أول وصول للشركة إلى التفاصيل الخاصة بموافقة المبتكر:
-  /// تصدر شهادة التنفيذ (إلزامية) وتُمنح نقاط التنفيذ مرة واحدة فقط.
   Future<String?> awardImplementation({
     required String solutionId,
     required String title,
@@ -97,7 +85,7 @@ class SolutionsStore extends ChangeNotifier {
       final d = (await ref.get()).data();
       if (d == null) return null;
       if ((d['status'] ?? '') != 'accepted') return null;
-      if (((d['certificateNo'] ?? '') as String).isNotEmpty) return null; // سبق منحها
+      if (((d['certificateNo'] ?? '') as String).isNotEmpty) return null;
       final batch = db.batch();
       batch.update(ref, {
         'implementedAt': FieldValue.serverTimestamp(),
@@ -123,7 +111,7 @@ class SolutionsStore extends ChangeNotifier {
   }
 
   void start() {
-    // نقرأ الحساب الحالي فورًا (لا ننتظر أول حدث من authStateChanges)
+
     _onUser(FirebaseAuth.instance.currentUser);
     if (_authSub != null) return;
     _authSub = FirebaseAuth.instance.authStateChanges().listen(_onUser);
@@ -161,4 +149,4 @@ class SolutionsStore extends ChangeNotifier {
   }
 }
 
-final SolutionsStore solutionsStore = SolutionsStore(); 
+final SolutionsStore solutionsStore = SolutionsStore();

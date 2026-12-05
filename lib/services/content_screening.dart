@@ -4,28 +4,22 @@ import '../models/app_state.dart';
 import 'current_user.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// فحص الكلمات المحظورة على عنوان وملخص الحل أو الفكرة قبل التقديم.
-/// القائمة إعداد ثابت (بدون جدول في قاعدة البيانات) وتُعدَّل من هذا الملف فقط.
-/// عند وجود كلمة مطابقة: يُمنع التقديم، يُشعَر المبتكر، ويصل تنبيه للأدمن.
 class ContentScreening {
   ContentScreening._();
 
-  /// قائمة الكلمات المحظورة (حجم متوسط): إساءات، ألفاظ مسيئة، وعبارات احتيال واضحة.
-  /// الكلمات المفردة تُطابق ككلمة كاملة، والعبارات (فيها مسافة) تُطابق كنص.
   static const List<String> words = [
-    // إساءات وألفاظ مسيئة
+
     'غبي', 'احمق', 'تافه', 'حقير', 'قذر', 'لعين', 'ملعون', 'وقح', 'سافل',
     'منحط',
     'يا حمار', 'يا كلب', 'يا غبي',
-    // عبارات احتيال ونصب
+
     'اربح مليون', 'ضاعف اموالك', 'ربح مضمون', 'ربح سريع', 'ارسل بطاقتك',
     'ارسل رمز التحقق',
     'حول المبلغ', 'استثمر واربح', 'رابط التسجيل المجاني', 'نصب', 'احتيال مضمون',
-    // إنجليزي
+
     'scam', 'fuck', 'shit', 'idiot', 'stupid', 'bitch',
   ];
 
-  /// توحيد النص: حروف صغيرة، حذف التشكيل والتطويل، توحيد الألف والياء والتاء المربوطة
   static String _norm(String s) {
     var t = s.toLowerCase();
     t = t.replaceAll(RegExp('[ً-ٟـ]'), '');
@@ -36,7 +30,6 @@ class ContentScreening {
     return t;
   }
 
-  /// الكلمات المحظورة الموجودة في النص (قائمة فارغة = النص سليم)
   static List<String> find(String text) {
     final n = _norm(text);
     final tokens =
@@ -55,9 +48,6 @@ class ContentScreening {
     return found;
   }
 
-  /// يفحص عنوان وملخص الحل/الفكرة. يرجّع true إذا مُنع التقديم
-  /// (يعرض رسالة للمبتكر، ويرسل إشعارًا له وتنبيهًا للأدمن).
-  /// kind: 'solution' أو 'idea' أو 'challenge'
   static Future<bool> blocked(BuildContext context,
       {required String title,
       required String desc,
@@ -69,7 +59,7 @@ class ContentScreening {
     final noun =
         kind == 'idea' ? 'فكرة' : (kind == 'challenge' ? 'تحديًا' : 'حل');
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
-    // إشعار للمبتكر
+
     await AppState.send(
       toUid: uid,
       title: kind == 'challenge' ? 'تعذّر نشر التحدي' : 'تعذّر تقديم $label',
@@ -78,7 +68,7 @@ class ContentScreening {
           : 'منعنا التقديم لأن العنوان أو الملخص يحتوي كلمة غير مسموحة. عدّل النص وأعد المحاولة.',
       type: NotifType.rejected,
     );
-    // تنبيه للأدمن (يُحفظ كإشعار، ولا يُحفظ المحتوى المحظور نفسه)
+
     await AppState.send(
       toUid: 'admin',
       title: 'محتوى محظور تم منعه',
