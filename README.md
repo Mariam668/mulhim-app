@@ -1,27 +1,36 @@
-# مُلهم | Mulhim
+# Mulhim
 
-منصة ابتكار ذكية تربط الشركات بالمبتكرين: تحديات حقيقية، وسوق للأفكار المستقلة، وتوثيق للمشاركات، وإفصاح مضبوط عن التفاصيل الخاصة، واكتشاف تشابه بالذكاء الاصطناعي.
-مشروع تخرج - قسم نظم المعلومات، جامعة الأمير سطام بن عبدالعزيز.
+Mulhim is a mobile and web app that connects companies with innovators. Companies post real challenges, innovators submit solutions or list their own ideas, and private details stay hidden until the innovator approves access.
 
-A smart innovation platform that connects companies with innovators: real challenges, an independent-idea marketplace, documented submissions, controlled disclosure of private details, and AI-based similarity detection. Graduation project, Information Systems, Prince Sattam Bin Abdulaziz University.
+This is a graduation project for the Information Systems department at Prince Sattam Bin Abdulaziz University.
 
-## التقنيات | Tech stack
-- Flutter (Dart) - واجهة عربية RTL | Arabic RTL UI
-- Firebase Authentication + Cloud Firestore + Firebase Hosting
-- Google Gemini Embeddings (gemini-embedding-001) - لاكتشاف التشابه والتوصيات | similarity and recommendations
+## Features
 
-## التشغيل | Run
+- Three roles: innovator, company, and admin
+- Company challenges with clear requirements and evaluation criteria
+- Solutions with a timestamp and a reference number
+- Similarity check between submissions, using text matching and Gemini embeddings
+- Private details shown only after approval, with a watermark and an access log
+- Points, badges, and implementation certificates
+- Idea marketplace with a simulated payment (no real money is moved)
+- Messages between companies and innovators
+- Admin dashboard with reports, alerts, and account suspension
+
+## Built with
+
+- Flutter (Arabic, right-to-left interface)
+- Firebase Authentication, Cloud Firestore, and Firebase Hosting
+- Google Gemini embeddings (gemini-embedding-001)
+
+## Run it
+
 ```
 flutter pub get
-flutter run -d chrome --dart-define=GEMINI_API_KEY=YOUR_KEY --dart-define=ADMIN_PASSWORD=YOUR_ADMIN_PASSWORD
+flutter run -d chrome --dart-define=GEMINI_API_KEY=YOUR_KEY
 ```
-- بدون مفتاح Gemini يعمل النظام بمطابقة النصوص فقط | Without a Gemini key the app uses text matching only.
-- حساب الأدمن (admin@mulhim.com) يُنشأ في أول دخول بكلمة المرور المحددة في ADMIN_PASSWORD | The admin account is created on first sign-in using ADMIN_PASSWORD.
-- استبدلي إعدادات Firebase في `lib/firebase_options.dart` بمشروعك | Replace the Firebase settings with your own project.
 
-## الأدوار | Roles
-مبتكر | Innovator - شركة | Company - مسؤول | Admin
+Without a Gemini key, the app falls back to text matching only.
 
-## ملاحظات | Notes
-- الدفع محاكى ولا تُحوَّل أي أموال حقيقية | Payments are simulated; no real money is moved.
-- لا ترفعي المفاتيح أو كلمات المرور إلى المستودع | Never commit keys or passwords.
+To create the admin account, also pass `--dart-define=ADMIN_PASSWORD=YOUR_PASSWORD`. The account (admin@mulhim.com) is created the first time you sign in as admin.
+
+Replace the values in `lib/firebase_options.dart` with your own Firebase project.
