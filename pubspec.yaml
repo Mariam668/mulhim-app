@@ -1,0 +1,31 @@
+name: mulhim_app
+description: "منصة مُلهم - AI-Powered Crowdsourcing & Career Empowerment Platform"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  google_fonts: ^6.2.1        # لخط Tajawal العربي (بديل مؤقت لخط الشعار المخصص)
+  flutter_svg: ^2.0.10        # لعرض الأيقونات إذا صدّرتيها SVG
+  firebase_core: ^3.6.0       # الاتصال بـ Firebase
+  firebase_auth: ^5.3.1       # تسجيل الدخول والحسابات
+  cloud_firestore: ^5.4.3     # قاعدة البيانات
+  http: ^1.2.0                # استدعاء Gemini API للذكاء الاصطناعي
+  file_picker: ^8.1.2         # اختيار صورة السجل التجاري عند تسجيل الشركة
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    # حطي هنا شعار مُلهم لما تصدّرينه، مثال:
+    # assets/images/mulhim_logo.png
